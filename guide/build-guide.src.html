@@ -1,0 +1,1320 @@
+<title>Cellmate Build</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a bench manual in one column. A sticky rail of fourteen test lamps tracks the checkpoints; each checkpoint is an inspection tag with Pass / Fail. */
+:root{
+  --ground:#E8ECEE; --surface:#F6F8F9; --panel:#FFFFFF; --ink:#17212B; --muted:#56646F; --rule:#C9D2D8;
+  --accent:#F0B400; --accent-ink:#7A5600; --on-accent:#1B1500; --code:#DCE3E7;
+  --pass:#1B7A44; --pass-soft:#DCEFE3; --fail:#B3261E; --fail-soft:#F6DEDB; --warn:#8F5E00; --warn-soft:#F6EACB;
+  --ph-bg:#F3F4F2; --ph-card:#FFFFFF; --ph-ink:#1D2321; --ph-mute:#5F6A66; --ph-line:#D9DDDA; --ph-accent:#0B7A75; --ph-ok:#1F8A4C; --ph-chip:#EEF1EF; --ph-bezel:#20262B;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--ground:#11161A;--surface:#182026;--panel:#1E272E;--ink:#E2E7EA;--muted:#93A0AA;--rule:#2D3840;
+  --accent:#F0B400;--accent-ink:#F3C33C;--on-accent:#1B1500;--code:#222C33;
+  --pass:#5FCB8C;--pass-soft:#16301F;--fail:#F27F74;--fail-soft:#3A1C19;--warn:#E6B450;--warn-soft:#352A12;
+  --ph-bg:#141716;--ph-card:#1E2220;--ph-ink:#E8ECE9;--ph-mute:#9AA5A0;--ph-line:#323835;--ph-accent:#3CBAB3;--ph-ok:#4CC37C;--ph-chip:#272C2A;--ph-bezel:#0A0D10;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;--ground:#11161A;--surface:#182026;--panel:#1E272E;--ink:#E2E7EA;--muted:#93A0AA;--rule:#2D3840;
+  --accent:#F0B400;--accent-ink:#F3C33C;--on-accent:#1B1500;--code:#222C33;
+  --pass:#5FCB8C;--pass-soft:#16301F;--fail:#F27F74;--fail-soft:#3A1C19;--warn:#E6B450;--warn-soft:#352A12;
+  --ph-bg:#141716;--ph-card:#1E2220;--ph-ink:#E8ECE9;--ph-mute:#9AA5A0;--ph-line:#323835;--ph-accent:#3CBAB3;--ph-ok:#4CC37C;--ph-chip:#272C2A;--ph-bezel:#0A0D10;}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font:16px/1.6 var(--body);margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-weight:700;font-size:clamp(40px,8vw,68px);line-height:.95;text-transform:uppercase;letter-spacing:.005em}
+h2{font-weight:700;font-size:30px;line-height:1.05;text-transform:uppercase;margin-bottom:8px}
+h3{font-weight:600;font-size:20px;line-height:1.2;margin:28px 0 8px}
+h4{font-weight:600;font-size:19px;line-height:1.25;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--accent-ink);overflow-wrap:anywhere}
+code{font:.86em var(--mono);background:var(--code);padding:1px 5px;border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{font:13px/1.55 var(--mono);background:var(--code);padding:12px 14px;border-radius:3px;overflow-x:auto;margin:8px 0 12px;white-space:pre}
+kbd{font:600 .8em var(--mono);border:1px solid var(--muted);border-bottom-width:2px;border-radius:4px;padding:0 5px;white-space:nowrap}
+.eyebrow{font:600 11.5px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.part{display:inline-block;font:600 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:var(--accent);color:var(--on-accent);padding:5px 8px;border-radius:2px;margin:0 0 12px}
+.lead{font-size:17.5px}
+header.top{border-bottom:3px solid var(--ink);padding-bottom:20px;display:grid;gap:14px}
+header.top .dek{color:var(--muted);font-size:17.5px;margin:0;max-width:62ch}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 24px;font:12.5px/1.45 var(--mono);margin:4px 0 0;padding:0}
+.specs div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px}
+.specs dt{color:var(--muted)} .specs dd{margin:0;font-weight:500}
+section{padding-block:30px;border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+
+/* ---- checkpoint rail ---- */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ground);border-bottom:1px solid var(--rule);padding-block:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ground)}
+.lamps{display:flex;gap:6px;flex-wrap:wrap}
+.lamp{width:30px;height:30px;border-radius:50%;border:2px solid var(--rule);background:var(--surface);color:var(--muted);font:600 13px/1 var(--mono);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.lamp:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.lamp.pass{background:var(--pass);border-color:var(--pass);color:var(--panel)}
+.lamp.fail{background:var(--fail);border-color:var(--fail);color:var(--panel)}
+.rail .count{font:12.5px/1.3 var(--mono);color:var(--muted);flex:1 1 180px;min-width:0}
+.rail button{font:600 12px/1 var(--mono);background:none;border:1px solid var(--rule);color:var(--muted);border-radius:3px;padding:7px 9px;cursor:pointer}
+
+/* ---- tables ---- */
+.tbl{overflow-x:auto;margin:10px 0 14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th{font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{font-weight:600}
+td.m{font-family:var(--mono);font-size:13px;font-weight:500;white-space:nowrap}
+.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;border:1px solid var(--muted);vertical-align:-1px}
+.sw.k{background:#111} .sw.b{background:#2B6FD6} .sw.y{background:#F2C700} .sw.n{background:#B07A3C}
+.tag{font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:2px;white-space:nowrap}
+.tag.have{background:var(--pass-soft);color:var(--pass)} .tag.buy{background:var(--fail-soft);color:var(--fail)} .tag.check{background:var(--warn-soft);color:var(--warn)}
+
+/* ---- notes ---- */
+.note{background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:12px 16px;margin:14px 0}
+.note.caution{background:var(--warn-soft);border-color:var(--warn)}
+.note .eyebrow{margin-bottom:6px} .note.caution .eyebrow{color:var(--warn)}
+.note p:last-child{margin:0}
+figure.diagram{margin:14px 0}
+figure.diagram img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:3px;background:#fff}
+figure.diagram figcaption{font:12px/1.4 var(--mono);color:var(--muted);margin-top:6px}
+
+/* ---- steps ---- */
+ol.steps{list-style:none;padding:0;margin:16px 0 0;display:grid}
+ol.steps>li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 14px;padding:18px 0;border-top:1px solid var(--rule)}
+ol.steps>li.done .body{opacity:.55}
+.no{display:flex;flex-direction:column;align-items:center;gap:10px;font:600 15px/1 var(--mono);color:var(--accent-ink);padding-top:4px}
+.no input{width:22px;height:22px;accent-color:var(--pass);margin:0;cursor:pointer}
+.body{min-width:0}
+.body ol,.body ul{margin:4px 0 10px;padding-left:22px}
+.body li{margin:5px 0;max-width:66ch}
+.done-when{font:13px/1.5 var(--mono);color:var(--pass);margin:8px 0 0}
+.done-when::before{content:"Done when: ";font-weight:600}
+
+/* ---- checkpoints ---- */
+.cp{border:2px solid var(--rule);border-radius:3px;background:var(--panel);margin:22px 0 6px;scroll-margin-top:70px}
+.cp-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:9px 14px;background:var(--surface);border-bottom:2px solid var(--rule)}
+.cp-tag{font:600 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cp-title{font:600 19px/1.2 var(--display);flex:1 1 200px;min-width:0}
+.cp-stamp{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;border:2px solid currentColor;padding:4px 7px;border-radius:2px;color:var(--muted)}
+.cp.pass{border-color:var(--pass)} .cp.pass .cp-head{background:var(--pass-soft);border-bottom-color:var(--pass)} .cp.pass .cp-stamp{color:var(--pass)}
+.cp.fail{border-color:var(--fail)} .cp.fail .cp-head{background:var(--fail-soft);border-bottom-color:var(--fail)} .cp.fail .cp-stamp{color:var(--fail)}
+.cp-body{padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.cp-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px 22px;align-items:start}
+@media (max-width:720px){.cp-cols{grid-template-columns:minmax(0,1fr)}}
+.cp-lbl{font:600 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.cp-body ul{margin:0;padding-left:20px} .cp-body li{margin:5px 0}
+.cp-actions{display:flex;gap:10px;flex-wrap:wrap}
+.cp-actions button{font:600 14px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:11px 20px;border-radius:3px;border:2px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;min-width:104px}
+.cp-actions .b-pass[aria-pressed="true"]{background:var(--pass);border-color:var(--pass);color:var(--panel)}
+.cp-actions .b-fail[aria-pressed="true"]{background:var(--fail);border-color:var(--fail);color:var(--panel)}
+details.cp-help{border-top:1px solid var(--rule);padding-top:10px}
+details.cp-help summary{cursor:pointer;font:600 14px/1.3 var(--body)}
+details.cp-help .tbl{margin-bottom:0}
+.cp-actions .b-stuck{border-color:var(--accent-ink);color:var(--accent-ink);margin-left:auto}
+.cp-actions .b-stuck[hidden]{display:none}
+p.stuck{font-size:14.5px;color:var(--muted);margin:10px 0 0}
+
+/* ---- figures: serial output and the phone page ---- */
+figure.shot{margin:0;min-width:0}
+figure.shot figcaption{font:12px/1.4 var(--mono);color:var(--muted);margin-top:6px}
+figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-radius:4px}
+.phone{max-width:300px;border:8px solid var(--ph-bezel);border-radius:18px;background:var(--ph-bg);color:var(--ph-ink);padding:10px;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.phone .pc{background:var(--ph-card);border:1px solid var(--ph-line);border-radius:9px;padding:10px}
+.phone .ptop{display:flex;justify-content:space-between;align-items:flex-start}
+.phone .pm{font-size:19px;font-weight:700}
+.phone .pl{color:var(--ph-mute);font-size:11px}
+.phone .pb{display:inline-block;background:var(--ph-ok);color:#fff;font-size:10px;font-weight:700;border-radius:99px;padding:2px 8px}
+.phone .pu{color:var(--ph-ok);font-size:10px;font-weight:700;text-align:right;margin-top:4px}
+.phone .cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0 4px}
+.phone .bar{height:44px;border-radius:5px;background:var(--ph-chip);position:relative;overflow:hidden}
+.phone .fill{position:absolute;left:0;right:0;bottom:0;background:var(--ph-accent)}
+.phone .cv{font:600 10px var(--mono);text-align:center;margin-top:2px}
+.phone .ps{font:11px var(--mono);color:var(--ph-mute);display:flex;gap:10px;flex-wrap:wrap}
+.phone .ps b{color:var(--ph-ink)}
+.phone dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:8px 0 0;font-size:11px}
+.phone dt{color:var(--ph-mute)} .phone dd{margin:0;font-family:var(--mono)}
+.phone .pbtn{background:var(--ph-accent);color:#fff;text-align:center;font-weight:700;border-radius:7px;padding:8px;margin-bottom:8px}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">Build guide · firmware v2.0.0 · 28 Oct 2026 · Seeed XIAO ESP32-C3</p>
+  <h1>Cellmate</h1>
+  <p class="dek">A little box that clips onto a Makita 18V LXT battery and reads it out to your phone: cell voltages, charge count, lock state and temperatures, with a remembered history of every pack you own. It starts from the obi-esp32 project, fixes its decoding, and adds a setup hotspot, a battery history and a guarded Clear errors. Fourteen checkpoints from a downloaded zip to a closed case.</p>
+  <dl class="specs">
+    <div><dt>Board</dt><dd>XIAO ESP32-C3 · native USB-C · stick-on antenna</dd></div>
+    <div><dt>Data</dt><dd>D1 (GPIO3) → contact 2 · 4.7 kΩ to 3V3</dd></div>
+    <div><dt>Enable</dt><dd>D2 (GPIO4) → contact 6 · 4.7 kΩ to 3V3</dd></div>
+    <div><dt>Ground</dt><dd>GND → spade in the battery's minus slot</dd></div>
+    <div><dt>Page</dt><dd>http://cellmate.local or the IP on serial</dd></div>
+    <div><dt>Hotspot</dt><dd>Cellmate-XXXX · password makita18v</dd></div>
+    <div><dt>USB</dt><dd>serial commands + OBI-1 bridge protocol</dd></div>
+    <div><dt>Power</dt><dd>USB-C only · nothing taken from the pack</dd></div>
+    <div><dt>Built with</dt><dd>ESP32 core 3.3.12 · no extra libraries</dd></div>
+  </dl>
+</header>
+
+<nav class="rail" aria-label="Checkpoints">
+  <div class="lamps">
+    <a class="lamp" href="#cp1" data-lamp="1" aria-label="Checkpoint 1">1</a>
+    <a class="lamp" href="#cp2" data-lamp="2" aria-label="Checkpoint 2">2</a>
+    <a class="lamp" href="#cp3" data-lamp="3" aria-label="Checkpoint 3">3</a>
+    <a class="lamp" href="#cp4" data-lamp="4" aria-label="Checkpoint 4">4</a>
+    <a class="lamp" href="#cp5" data-lamp="5" aria-label="Checkpoint 5">5</a>
+    <a class="lamp" href="#cp6" data-lamp="6" aria-label="Checkpoint 6">6</a>
+    <a class="lamp" href="#cp7" data-lamp="7" aria-label="Checkpoint 7">7</a>
+    <a class="lamp" href="#cp8" data-lamp="8" aria-label="Checkpoint 8">8</a>
+    <a class="lamp" href="#cp9" data-lamp="9" aria-label="Checkpoint 9">9</a>
+    <a class="lamp" href="#cp10" data-lamp="10" aria-label="Checkpoint 10">10</a>
+    <a class="lamp" href="#cp11" data-lamp="11" aria-label="Checkpoint 11">11</a>
+    <a class="lamp" href="#cp12" data-lamp="12" aria-label="Checkpoint 12">12</a>
+    <a class="lamp" href="#cp13" data-lamp="13" aria-label="Checkpoint 13">13</a>
+    <a class="lamp" href="#cp14" data-lamp="14" aria-label="Checkpoint 14">14</a>
+  </div>
+  <span class="count" id="count">0 of 14 checkpoints passed</span>
+  <button type="button" id="reset">Clear ticks</button>
+</nav>
+
+<section id="status">
+  <p class="eyebrow">Where it stands</p>
+  <h2>Firmware compiles and its decoding matches the official tool. Nothing has touched a battery yet.</h2>
+  <p class="lead">Cellmate and the three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (the main sketch also for a C3 Super Mini). The battery decoder passes 21 PC checks, two of which compare it with the official OBI-1 decoder on 20,000 random battery responses each. The phone page runs in demo mode in a browser with no errors.</p>
+  <p><b>Not verified yet:</b> nothing has run on real hardware. The one-wire timing is copied unchanged from the upstream firmware, which is proven on real packs, but the Wi-Fi-safe version of it, the hotspot and the history are new. The connector's contact numbering comes from two independent write-ups that agree (contact 2 data, contact 6 enable, counted from the minus end); test T3 in Part 5 catches swapped wires. I couldn't open the MakerWorld case files from here, so the XIAO's fit in that case is unconfirmed until steps 4.1 and 8.1.</p>
+  <p>Tick each step as you finish it and mark each checkpoint Pass or Fail. A failed checkpoint opens its own fix list. Your marks follow you between the phone and the laptop, and I can see them, so a comment doesn't need to say how far you've got.</p>
+</section>
+
+<section id="need">
+  <p class="eyebrow">Before you start</p>
+  <h2>What you need</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Status</th><th>Where</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr id="need-xiao" data-comment-target><td>Seeed XIAO ESP32-C3</td><td><span class="tag have">Have</span></td><td class="m">BIG (uncounted)</td><td>Not the XIAO ESP32-S3 or C6. Test T1 prints the chip name to confirm. Native USB, so Windows needs no driver.</td></tr>
+      <tr id="need-antenna" data-comment-target><td>XIAO's stick-on Wi-Fi antenna</td><td><span class="tag check">Check</span></td><td class="m">came in the XIAO's bag</td><td>A flat rectangle on a thin lead ending in a tiny round U.FL plug. The C3 has no antenna on the board, so it's needed.</td></tr>
+      <tr id="need-resistors" data-comment-target><td>4.7 kΩ resistor × 2</td><td><span class="tag have">Have</span></td><td class="m">bulk kit</td><td>From the blue metal-film kit: bands yellow, violet, black, brown, then a gap and brown. Step 1.2 measures them.</td></tr>
+      <tr id="need-connector" data-comment-target><td>Makita LXT charger connector</td><td><span class="tag buy">Buy</span></td><td class="m">about $3–6</td><td>Search "BL1830 charger connector terminal for Makita" (AliExpress) or "Makita charger terminal replacement" (Amazon, about $8–12). It's the plastic block with a row of sprung contacts that mates with the battery's terminal block, with solder tails on the back. Buy two; they're cheap and slow to ship.</td></tr>
+      <tr id="need-spade" data-comment-target><td>Male spade terminal (tab)</td><td><span class="tag check">Check</span></td><td class="m">about $5 a pack</td><td>A 6.3 mm (¼") male quick-disconnect tab, the kind that crimps or solders onto a wire. Step 2.1 tells you whether it sits snugly in the battery's minus slot; a slight bend makes a loose one grip.</td></tr>
+      <tr id="need-wire" data-comment-target><td>Hookup wire, 26 AWG stranded</td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 10 cm each of <span class="sw b"></span>blue, <span class="sw y"></span>yellow and <span class="sw k"></span>black; step 4.1 sets the final lengths. Silicone-insulated folds best in a small case. 24–28 AWG is fine.</td></tr>
+      <tr id="need-heatshrink" data-comment-target><td>Heat-shrink, 2, 3 and 5 mm</td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 1 cm each: four of 2 mm for the resistor legs, two of 3 mm for the connector tails, one of 5 mm for the spade's crimp.</td></tr>
+      <tr id="need-usb" data-comment-target><td>USB-C data cable</td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Laptop for building. In use, any USB charger or power bank powers it.</td></tr>
+      <tr id="need-battery" data-comment-target><td>A charged Makita 18V pack</td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Any BL18xx. Use a healthy, unlocked one for the first test so a failure can only be the wiring.</td></tr>
+      <tr id="need-case" data-comment-target><td>Printed case</td><td><span class="tag check">Print</span></td><td class="m">MakerWorld 2087559</td><td>"Makita 18V Battery Unlock Device (OBI)". Designed around the same charger connector. Printed in step 1.4.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Tools</h3>
+  <p>Soldering iron, solder and flux, solder wick (braid), a magnifier or loupe, flush cutters, wire stripper, multimeter (continuity, DC volts, ohms), crimper or small pliers for the spade, heat gun or lighter for heat-shrink, a fine marker or paint pen, string or a paper strip for measuring wire runs, and calipers only if Part 8's fit check asks for them. Helping hands or tape to hold the XIAO while soldering.</p>
+
+  <h3>The wiring</h3>
+  <p>Three wires and two resistors. Nothing touches the battery's plus terminal, and Cellmate takes no power from the pack.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>From</th><th>Where it is</th><th>To</th><th>Wire</th></tr></thead>
+    <tbody>
+      <tr id="need-w-d1" data-comment-target><td class="m">XIAO D1</td><td>left edge, 2nd pad from the USB end</td><td>connector contact 2 (data)</td><td><span class="sw b"></span>Blue</td></tr>
+      <tr id="need-w-d2" data-comment-target><td class="m">XIAO D2</td><td>left edge, 3rd pad from the USB end</td><td>connector contact 6 (enable)</td><td><span class="sw y"></span>Yellow</td></tr>
+      <tr id="need-w-gnd" data-comment-target><td class="m">XIAO GND</td><td>right edge, 2nd pad from the USB end</td><td>spade, in the battery's minus slot</td><td><span class="sw k"></span>Black</td></tr>
+      <tr id="need-w-r1" data-comment-target><td class="m">R1 4.7 kΩ</td><td>lying on the shield, legs on the top of the pads</td><td>D1 to 3V3</td><td><span class="sw n"></span>resistor</td></tr>
+      <tr id="need-w-r2" data-comment-target><td class="m">R2 4.7 kΩ</td><td>lying on the shield, legs on the top of the pads</td><td>D2 to 3V3</td><td><span class="sw n"></span>resistor</td></tr>
+    </tbody>
+  </table></div>
+  <p>"Left" and "right" are with the board face up (the side with the metal shield) and the USB-C socket pointing away from you. Seeed prints the pin names on its pinout card, not always on the board, so count pads from the USB end. Pad names: <code>D1</code> may be shown as <code>GPIO3</code>, <code>D2</code> as <code>GPIO4</code>. Every other pad stays empty, 5V included.</p>
+  <figure class="diagram" id="need-diagram" data-comment-target>
+    <img src="data:image/png;base64,__WIRING_PNG__" alt="Wiring diagram: XIAO D1 blue to contact 2, D2 yellow to contact 6, GND black to a spade in the minus slot, two 4.7k resistors from D1 and D2 to 3V3">
+    <figcaption>Each pad is a square with one wire on it, in its real position. Lines don't cross. Both resistors end on the one 3V3 pad.</figcaption>
+  </figure>
+  <div class="note caution">
+    <p class="eyebrow">Three ways to hurt something</p>
+    <p><b>Never put metal across the battery's two big slots.</b> A spade, probe or wire bridging plus and minus shorts 18 V with no fuse in the way.</p>
+    <p><b>The spade goes only in the minus slot.</b> In the plus slot it puts the XIAO's ground 18 V above the battery's signals and destroys the XIAO, and possibly the laptop's USB port. Part 2 finds and marks the minus slot.</p>
+    <p><b>Pull-ups go to 3V3, never 5V.</b> 3V3 is the 3rd pad on the right; 5V is the 1st. The ESP32-C3's pins are not 5 V tolerant.</p>
+  </div>
+  <div class="note">
+    <p class="eyebrow">Putting it on and taking it off a pack</p>
+    <p><b>On:</b> spade into the minus slot, then the connector onto the block, then USB. <b>Off:</b> USB, then the connector, then the spade. Solder and check continuity only with it off the battery and unplugged.</p>
+  </div>
+</section>
+
+<section id="p0">
+  <p class="part">Part 0 · about 10 minutes · optional</p>
+  <h2>Try it before building anything</h2>
+  <p class="lead">The phone page runs in a browser with sample data, and the battery decoder has PC tests. Download <code>Cellmate-v2.zip</code> from the build chat, right-click it and choose <b>Extract All</b>. Inside the extracted folder is a folder called <code>cellmate</code> (holding <code>firmware</code>, <code>docs</code> and <code>guide</code>): that is the build folder, and every path in this guide starts there.</p>
+  <ol class="steps">
+    <li id="s01" data-comment-target><div class="no"><span>0.1</span><input type="checkbox" id="chk-s01" data-step="s01" aria-label="Step 0.1 done"></div><div class="body">
+      <h4>Open the page in demo mode</h4>
+      <ol>
+        <li>In File Explorer, open <code>cellmate\firmware\web</code> and double-click <code>index.html</code>. It opens in Chrome.</li>
+        <li>An amber bar reads <code>DEMO MODE: sample data, no device</code>. Press <b>Read battery</b>.</li>
+      </ol>
+      <p>Opened from disk, the page fakes the device's answers. On the real box it talks to the firmware instead; the page is the same file.</p>
+      <p class="done-when">a BL1850B card with five cell bars and a three-row history table shows.</p>
+    </div></li>
+    <li id="s02" data-comment-target><div class="no"><span>0.2</span><input type="checkbox" id="chk-s02" data-step="s02" aria-label="Step 0.2 done"></div><div class="body">
+      <h4>Run the decoder tests</h4>
+      <ol>
+        <li>In File Explorer, open the <code>cellmate</code> folder, click the address bar, type <code>wsl</code> and press Enter. An Ubuntu window opens in that folder, with a prompt ending in <code>$</code>.</li>
+        <li>Type <code>bash firmware/tests/run_tests.sh</code> and press Enter. It compiles and runs in about five seconds.</li>
+      </ol>
+      <p>These check that the firmware reads charge count, lock state, status, capacity, date and cell voltages from the same bytes as the official OBI-1 tool. They're the fix for the original project's two-byte offset.</p>
+      <p class="done-when">the last line reads <code>ALL TESTS PASS</code>.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp1" data-cp="1" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 1</span><span class="cp-title">Demo page and decoder tests</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div class="cp-cols">
+        <div>
+          <p class="cp-lbl">Pass when</p>
+          <ul>
+            <li>The demo card shows <code>BL1850B</code>, a green <code>OK</code> badge and <code>UNLOCKED</code>.</li>
+            <li>The tests end with <code>21 checks passed, 0 failed</code> and <code>ALL TESTS PASS</code>.</li>
+          </ul>
+        </div>
+        <figure class="shot" id="cp1-fig" data-comment-target>
+          <pre data-out data-src="tests">21 checks passed, 0 failed
+ALL TESTS PASS</pre>
+          <figcaption>The last two lines of the test run.</figcaption>
+        </figure>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp1-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp1-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp1" hidden>Comment</button></div>
+      <details class="cp-help" id="cp1-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp1-no-demo-bar" data-comment-target><td>The page opens but there's no amber bar and Read says <code>Lost contact</code></td><td>It was opened through a web address, not from disk. Double-click the file in File Explorer instead.</td></tr>
+            <tr id="cp1-no-distro" data-comment-target><td>A window flashes and closes, or opens somewhere other than the <code>cellmate</code> folder</td><td>Open PowerShell and type <code>wsl -l</code>. If it lists no distribution, WSL has no Linux installed; skip step 0.2 (the next row). Otherwise type <code>wsl</code> in PowerShell, then <code>cd</code> followed by a space, drag the <code>cellmate</code> folder onto the window, press Enter, and run the test command there.</td></tr>
+            <tr id="cp1-wsl-missing" data-comment-target><td><code>'wsl' is not recognized</code>, or WSL says virtualization is off</td><td>Skip step 0.2; it's optional and doesn't affect the build. Mark this checkpoint Pass if the demo page worked.</td></tr>
+            <tr id="cp1-gpp" data-comment-target><td><code>g++: command not found</code></td><td>Open PowerShell and type <code>wsl -u root apt-get update</code>, then <code>wsl -u root apt-get install -y g++</code>. They take a minute or two and need no password. Done when you're back at the PowerShell prompt with no line starting <code>E:</code>. Then run the tests again from the Ubuntu window.</td></tr>
+            <tr id="cp1-test-fail" data-comment-target><td>Any line starting <code>FAIL</code></td><td>Send me that line. It means the zip doesn't match what I tested.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p1">
+  <p class="part">Part 1 · about 15 minutes, plus shipping</p>
+  <h2>Parts and tools</h2>
+  <p class="lead">Order the connector first: it's the only part you don't have. While it ships, print the case (step 1.4) and do Part 0, step 2.1 and Part 3; none of them needs the connector.</p>
+  <ol class="steps">
+    <li id="s11" data-comment-target><div class="no"><span>1.1</span><input type="checkbox" id="chk-s11" data-step="s11" aria-label="Step 1.1 done"></div><div class="body">
+      <h4>Find the XIAO and its antenna</h4>
+      <ol>
+        <li>Take one XIAO ESP32-C3 from the BIG bin. Its bag or box says <b>XIAO ESP32C3</b>.</li>
+        <li>Find its antenna: a flat rectangle with a thin lead ending in a round plug about 2 mm across.</li>
+        <li>On the board, find the matching round socket (U.FL) near one corner.</li>
+      </ol>
+      <p>If the bag is gone and you're unsure which XIAO it is, carry on: test T1 in Part 3 prints the chip name.</p>
+      <p class="done-when">you have the board and its antenna.</p>
+    </div></li>
+    <li id="s12" data-comment-target><div class="no"><span>1.2</span><input type="checkbox" id="chk-s12" data-step="s12" aria-label="Step 1.2 done"></div><div class="body">
+      <h4>Pick and measure two 4.7 kΩ resistors</h4>
+      <ol>
+        <li>From the blue metal-film kit, take two with bands <b>yellow, violet, black, brown</b>, then a gap and a brown tolerance band.</li>
+        <li>Measure each on the meter's ohms range, without holding both legs in your fingers.</li>
+      </ol>
+      <p class="done-when">both read between 4.6 and 4.8 kΩ.</p>
+    </div></li>
+    <li id="s13" data-comment-target><div class="no"><span>1.3</span><input type="checkbox" id="chk-s13" data-step="s13" aria-label="Step 1.3 done"></div><div class="body">
+      <h4>Look over the connector when it arrives</h4>
+      <ol>
+        <li>On the mating face, count the sprung contacts in the row. Expect seven positions; one of them may be empty.</li>
+        <li>On the back, find a solder tail or pin behind each contact, at 2.54 mm spacing.</li>
+      </ol>
+      <p class="done-when">you can see which tail belongs to which contact.</p>
+    </div></li>
+    <li id="s14" data-comment-target><div class="no"><span>1.4</span><input type="checkbox" id="chk-s14" data-step="s14" aria-label="Step 1.4 done"></div><div class="body">
+      <h4>Print the case</h4>
+      <ol>
+        <li>On MakerWorld, open model 2087559, "Makita 18V Battery Unlock Device (OBI)", and open it in Bambu Studio.</li>
+        <li>Print on the <b>P1S</b> with the designer's plate as it loads: leave every part as it lands on the plate, don't rotate anything, and keep the designer's layer height, wall count and supports.</li>
+        <li>Material: PETG (or PETG-CF). A pack can come off a charger warm, and PLA softens sooner.</li>
+      </ol>
+      <p>The connector pocket's walls hold the connector against the pack. Printed as designed, those walls are strongest across their layers, which is why the orientation stays as it is.</p>
+      <p class="done-when">all the plate's parts are off the printer and cleaned up.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp2" data-cp="2" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 2</span><span class="cp-title">Parts on the bench</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div>
+        <p class="cp-lbl">Pass when</p>
+        <ul>
+          <li>You have a XIAO ESP32-C3 with its antenna, both resistors measure 4.6–4.8 kΩ, the case is printed, and the connector, spade, wire and heat-shrink are on the bench.</li>
+        </ul>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp2-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp2-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp2" hidden>Comment</button></div>
+      <details class="cp-help" id="cp2-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp2-res-470" data-comment-target><td>A resistor reads about 0.47 kΩ or 47 kΩ</td><td>The fourth band (the multiplier) is wrong: black gives 470 Ω, red 47 kΩ. Find one with a brown fourth band.</td></tr>
+            <tr id="cp2-no-antenna" data-comment-target><td>No antenna</td><td>Any 2.4 GHz antenna with a U.FL (IPEX1) plug works. Your Tenmory U.FL pair is dual-band and fits.</td></tr>
+            <tr id="cp2-wrong-xiao" data-comment-target><td>Only XIAO ESP32-S3 boards</td><td>Stop and tell me. The bus code is written for the C3's registers; I'd port it rather than have you guess.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p2">
+  <p class="part">Part 2 · about 10 minutes</p>
+  <h2>Map the battery before soldering</h2>
+  <p class="lead">Two facts decide the whole wiring: which big slot is minus, and which end of the connector is contact 1. Settle both with the meter and a marker, on the battery itself, before anything is soldered.</p>
+  <div class="note caution">
+    <p class="eyebrow">Before you probe</p>
+    <p>One probe per slot, and never anything metal touching both slots at once.</p>
+  </div>
+  <ol class="steps">
+    <li id="s21" data-comment-target><div class="no"><span>2.1</span><input type="checkbox" id="chk-s21" data-step="s21" aria-label="Step 2.1 done"></div><div class="body">
+      <h4>Find the minus slot</h4>
+      <ol>
+        <li>Look at the top of the battery, where a tool slides on. In the middle is the yellow terminal block with a row of small contacts. The two big terminals sit in wide slots, one on each side of it.</li>
+        <li>Meter on DC volts. Push the black probe tip into one big slot until it touches the metal inside, and the red tip into the other.</li>
+        <li>Read the sign. <b>Positive</b> (about +18 to +21 V): the slot with the black probe is minus. <b>Negative</b>: the other slot is minus.</li>
+        <li>Mark the minus slot on the battery's plastic with the marker: a "−" beside it.</li>
+        <li>Push the spade into the minus slot to test it, then pull it out. It should go in with light pressure and stay put when the battery is turned over.</li>
+      </ol>
+      <p class="done-when">the minus slot is marked and the spade grips in it.</p>
+    </div></li>
+    <li id="s22" data-comment-target><div class="no"><span>2.2</span><input type="checkbox" id="chk-s22" data-step="s22" aria-label="Step 2.2 done"></div><div class="body">
+      <h4>Number the connector's contacts</h4>
+      <ol>
+        <li>Hold the connector against the battery's yellow block the way it will mate (contacts touching, as a charger would). It only lines up one way round.</li>
+        <li>While it's held there, draw a "−" on the connector's body at the end nearest the marked minus slot. That end is <b>contact 1</b>.</li>
+        <li>Cross-check on the battery's block: on most packs position 7, at the far end from the minus slot, has no contact. If yours shows a gap there, the end is right.</li>
+        <li>Take the connector off. Turn it to see its back, find the "−" end again, and count tails from that end: 1, 2, 3, 4, 5, 6, 7.</li>
+        <li>Mark the tails for <b>contact 2</b> and <b>contact 6</b> with a dot each.</li>
+      </ol>
+      <p>Contact 2 is the one-wire data line; contact 6 is enable. Both write-ups I checked number them from the minus end. If the two are swapped, nothing is harmed, and test T3 tells you to swap them.</p>
+      <p class="done-when">two dots on the connector's back.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp3" data-cp="3" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 3</span><span class="cp-title">Minus slot and contacts 2 and 6 marked</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div>
+        <p class="cp-lbl">Pass when</p>
+        <ul>
+          <li>The meter read <b>+18 to +21 V</b> with the black probe in the slot you marked "−".</li>
+          <li>The connector's minus end has a "−", and contacts 2 and 6 are dotted on its back, counted from that end.</li>
+        </ul>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp3-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp3-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp3" hidden>Comment</button></div>
+      <details class="cp-help" id="cp3-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp3-zero" data-comment-target><td>0 V or a flickering reading</td><td>A probe isn't touching metal. The contacts sit deep in the slot; push the tip in further, along the slot's length.</td></tr>
+            <tr id="cp3-low" data-comment-target><td>Under 15 V</td><td>That pack is flat or protecting itself. Use a charged one for the build.</td></tr>
+            <tr id="cp3-spade-loose" data-comment-target><td>The spade falls out</td><td>Give the tab a slight bend along its length with pliers so it springs against the contact. It must touch the metal, not just sit in the plastic.</td></tr>
+            <tr id="cp3-no-fit" data-comment-target><td>The connector won't line up with the block</td><td>It's a different series (14.4 V or 40 V XGT). Send me a photo of it and of the battery's block.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p3">
+  <p class="part">Part 3 · about 15 minutes</p>
+  <h2>Software, and the board alive</h2>
+  <p class="lead">Board <b>XIAO_ESP32C3</b> on ESP32 core 3.x (tested on 3.3.12). No libraries to install; the defaults in the Tools menu are right, including USB CDC On Boot: Enabled.</p>
+  <ol class="steps">
+    <li id="s31" data-comment-target><div class="no"><span>3.1</span><input type="checkbox" id="chk-s31" data-step="s31" aria-label="Step 3.1 done"></div><div class="body">
+      <h4>Clip on the antenna</h4>
+      <ol>
+        <li>Line the round plug up squarely over the U.FL socket.</li>
+        <li>Press straight down with a fingertip until it clicks. Don't push at an angle; the socket tears off easily.</li>
+        <li>Let the antenna hang for now. It gets stuck down in Part 8.</li>
+      </ol>
+      <p class="done-when">a gentle tug on the lead doesn't lift the plug.</p>
+    </div></li>
+    <li id="s32" data-comment-target><div class="no"><span>3.2</span><input type="checkbox" id="chk-s32" data-step="s32" aria-label="Step 3.2 done"></div><div class="body">
+      <h4>Compile Cellmate</h4>
+      <p>Open <code>firmware\cellmate\cellmate.ino</code>. Board <b>XIAO_ESP32C3</b>. Click Verify.</p>
+      <p>The sketch folder holds seven files: <code>cellmate.ino</code>, <code>config.h</code>, <code>lxt_decode.h</code>, <code>makita_bus.h</code>, <code>battery.h</code>, <code>fleet.h</code> and <code>web_page.h</code>. The IDE opens them as tabs.</p>
+      <p class="done-when">the size line in checkpoint 4 appears with no red text.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp4" data-cp="4" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 4</span><span class="cp-title">It compiles</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div class="cp-cols">
+        <div>
+          <p class="cp-lbl">Pass when</p>
+          <ul>
+            <li>The output shows the size line in the figure (a "Global variables use…" line follows it). A few thousand bytes either way is normal on another core version.</li>
+            <li>There is no red error text above it.</li>
+          </ul>
+        </div>
+        <figure class="shot" id="cp4-fig" data-comment-target>
+          <pre data-size="cellmate">Sketch uses 1110571 bytes (84%) of program storage space. Maximum is 1310720 bytes.</pre>
+          <figcaption>Core 3.3.12, XIAO_ESP32C3, default settings.</figcaption>
+        </figure>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp4-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp4-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp4" hidden>Comment</button></div>
+      <details class="cp-help" id="cp4-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp4-c3-error" data-comment-target><td><code>Cellmate's bus code is written for the ESP32-C3</code></td><td>Another board is selected. Pick <b>XIAO_ESP32C3</b>.</td></tr>
+            <tr id="cp4-too-big" data-comment-target><td><code>Sketch too big</code></td><td>Tools ▸ Partition Scheme was changed. Set it back to <b>Default 4MB with spiffs</b>.</td></tr>
+            <tr id="cp4-old-core" data-comment-target><td>Errors mentioning <code>gpio_struct</code> or <code>configTime</code></td><td>The ESP32 core is 2.x. Update esp32 by Espressif to 3.x in Boards Manager.</td></tr>
+            <tr id="cp4-missing-file" data-comment-target><td><code>web_page.h: No such file</code> (or another .h)</td><td>The sketch was opened from somewhere other than the unzipped folder. Open <code>firmware\cellmate\cellmate.ino</code> from the zip's folder.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li id="s33" data-comment-target><div class="no"><span>3.3</span><input type="checkbox" id="chk-s33" data-step="s33" aria-label="Step 3.3 done"></div><div class="body">
+      <h4>Upload T1 and watch it</h4>
+      <ol>
+        <li>Plug the bare XIAO (nothing soldered) into the laptop.</li>
+        <li>Upload <code>firmware\hw_tests\T1_board_alive</code> (board XIAO_ESP32C3).</li>
+        <li>Serial monitor at 115200. Press the XIAO's <kbd>R</kbd> button (reset, beside the USB socket) to see the lines from the start.</li>
+      </ol>
+      <p class="done-when">the monitor shows <code>T1 PASS</code>.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp5" data-cp="5" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 5</span><span class="cp-title">Board alive</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div class="cp-cols">
+        <div>
+          <p class="cp-lbl">Pass when</p>
+          <ul>
+            <li>The chip line starts <code>Chip: ESP32-C3</code>.</li>
+            <li>The scan finds at least one network.</li>
+            <li>The last line is <code>T1 PASS</code>.</li>
+          </ul>
+        </div>
+        <figure class="shot" id="cp5-fig" data-comment-target>
+          <pre data-out data-src="T1_board_alive">T1 Board alive
+Chip: ESP32-C3 rev 4, 160 MHz, 4096 KB flash
+MAC: 64:E8:33:5A:1B:2C
+Wi-Fi scan: 7 networks
+T1 PASS</pre>
+          <figcaption>Your revision, MAC and network count will differ.</figcaption>
+        </figure>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp5-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp5-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp5" hidden>Comment</button></div>
+      <details class="cp-help" id="cp5-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp5-no-port" data-comment-target><td>No COM port, or Device Manager shows <b>Unknown USB Device (Device Descriptor Request Failed)</b></td><td>Cable or socket. Flip the USB-C plug over, try another cable (charge-only cables are common), then another port.</td></tr>
+            <tr id="cp5-upload-hang" data-comment-target><td>Upload stops at <code>Connecting....</code></td><td>Force download mode: hold <kbd>B</kbd> (boot, the other small button), tap <kbd>R</kbd>, release <kbd>B</kbd>. Re-select the port if its number changed, upload, then tap <kbd>R</kbd>.</td></tr>
+            <tr id="cp5-blank-monitor" data-comment-target><td>Monitor stays blank</td><td>Baud must be 115200. Press <kbd>R</kbd> with the monitor open. If still blank, check Tools ▸ USB CDC On Boot is <b>Enabled</b>.</td></tr>
+            <tr id="cp5-not-c3" data-comment-target><td><code>T1 FAIL: this isn't an ESP32-C3</code></td><td>It's another XIAO. Find a C3 (checkpoint 2's fail rows).</td></tr>
+            <tr id="cp5-no-networks" data-comment-target><td><code>T1 FAIL: radio sees no networks</code></td><td>The antenna isn't clipped on (step 3.1). Press it straight down until it clicks.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p4">
+  <p class="part">Part 4 · about 45 minutes</p>
+  <h2>Wires and resistors on the XIAO</h2>
+  <p class="lead">The XIAO's edge pads are castellated: half-holes cut into the board edge, plated on the top, in the notch and on the underside. Each wire solders into its pad's notch; each resistor leg lies flat on the top of its pad. No headers. First a dry fit in the printed case, so the wires are cut to the right length.</p>
+  <div class="note caution">
+    <p class="eyebrow">Before soldering</p>
+    <p>Unplug USB, and keep the board well away from the battery. The shield is metal: every resistor leg that crosses it is sleeved. Leave the 5V pad (right side, 1st) and the two battery pads on the underside alone.</p>
+  </div>
+  <ol class="steps">
+    <li id="s41" data-comment-target><div class="no"><span>4.1</span><input type="checkbox" id="chk-s41" data-step="s41" aria-label="Step 4.1 done"></div><div class="body">
+      <h4>Dry-fit the case and measure the wires</h4>
+      <ol>
+        <li>Take the printed case from step 1.4. Press the charger connector into its pocket, contacts facing out, as the MakerWorld photos show.</li>
+        <li>Find where the ground spade leaves the case: the slot or gap beside the connector pocket (the photos show a metal tab there). Note it.</li>
+        <li>Set the bare XIAO where the controller goes, USB socket at the case's cable opening.</li>
+        <li>Note which face of the case sits on the battery. The antenna will go on the opposite face, in Part 8.</li>
+        <li>With a piece of string or a strip of paper, measure the path from the XIAO's D1/D2 corner (left edge, 2nd and 3rd pads from the USB end) to the connector's back, and from its GND pad (right edge, 2nd) to the spade's exit. Add 2 cm to each for slack and stripping.</li>
+        <li>Take everything out again.</li>
+      </ol>
+      <p>If the case isn't printed yet, cut each wire 7 cm; the extra folds away.</p>
+      <p class="done-when">you have two lengths: one for blue and yellow, one for black.</p>
+    </div></li>
+    <li id="s42" data-comment-target><div class="no"><span>4.2</span><input type="checkbox" id="chk-s42" data-step="s42" aria-label="Step 4.2 done"></div><div class="body">
+      <h4>Find the four pads and prove 3V3</h4>
+      <ol>
+        <li>Board face up (the side with the metal shield), USB-C pointing away from you.</li>
+        <li>Left edge, counting from the USB end: D0, <b>D1</b>, <b>D2</b>. Right edge: 5V, <b>GND</b>, <b>3V3</b>.</li>
+        <li>Plug USB in. Meter on DC volts: black probe on the GND pad, red on the 3V3 pad. Then unplug USB.</li>
+      </ol>
+      <p class="done-when">the meter read 3.2–3.4 V, so you have 3V3 and GND, not 5V.</p>
+    </div></li>
+    <li id="s43" data-comment-target><div class="no"><span>4.3</span><input type="checkbox" id="chk-s43" data-step="s43" aria-label="Step 4.3 done"></div><div class="body">
+      <h4>Solder the three wires into the notches</h4>
+      <ol>
+        <li>Cut blue, yellow and black to the lengths from step 4.1. Strip 3 mm at both ends and tin them.</li>
+        <li><span class="sw b"></span>Blue: lay one tinned end in the notch of the <b>D1</b> pad, the wire running away along the underside of the board towards the end opposite the USB socket. Solder it so the joint fills the notch.</li>
+        <li><span class="sw y"></span>Yellow: same in the <b>D2</b> notch.</li>
+        <li><span class="sw k"></span>Black: same in the <b>GND</b> notch.</li>
+      </ol>
+      <p>D1 and D2 are neighbours 2.54 mm apart. Keep both joints inside their own notch, and check with a magnifier that no solder joins them.</p>
+      <p class="done-when">a gentle tug on each wire doesn't move it, and the blue and yellow joints don't touch.</p>
+    </div></li>
+    <li id="s44" data-comment-target><div class="no"><span>4.4</span><input type="checkbox" id="chk-s44" data-step="s44" aria-label="Step 4.4 done"></div><div class="body">
+      <h4>Fit R1 from D1 to 3V3</h4>
+      <ol>
+        <li>Cut two 1 cm pieces of 2 mm heat-shrink. With R1's legs still straight, slide one onto each leg and shrink them, leaving 3 mm of bare wire at each tip.</li>
+        <li>Board face up again. Bend the legs so the body lies on the middle of the shield, clear of the two small buttons beside the USB socket (<kbd>R</kbd> and <kbd>B</kbd>), and the bare tips lie flat on top of the <b>D1</b> pad and the <b>3V3</b> pad, pointing towards the board edge.</li>
+        <li>Solder each tip onto the top of its pad; the joint flows into the wire's joint below. Trim anything that sticks out past the board edge.</li>
+      </ol>
+      <p class="done-when">R1 is soldered on D1 and 3V3, both buttons still press freely, and no bare metal touches the shield.</p>
+    </div></li>
+    <li id="s45" data-comment-target><div class="no"><span>4.5</span><input type="checkbox" id="chk-s45" data-step="s45" aria-label="Step 4.5 done"></div><div class="body">
+      <h4>Fit R2 from D2 to 3V3, beside R1's leg</h4>
+      <ol>
+        <li>Sleeve R2's legs the same way while they're straight.</li>
+        <li>Bend them so the body lies beside R1 on the shield, one tip flat on the <b>D2</b> pad and the other flat on the <b>3V3</b> pad <b>beside R1's tip</b>, not on top of it.</li>
+        <li>Solder the D2 tip. Then heat the 3V3 pad until both tips sit in one joint. Trim any overhang.</li>
+      </ol>
+      <p>The D2 tip sits right beside R1's D1 joint. Check with the magnifier that D1 and D2 are still separate.</p>
+      <p class="done-when">R2 is soldered on D2 and 3V3, the 3V3 pad holds both resistor tips, and D1 and D2 don't touch.</p>
+    </div></li>
+    <li id="s46" data-comment-target><div class="no"><span>4.6</span><input type="checkbox" id="chk-s46" data-step="s46" aria-label="Step 4.6 done"></div><div class="body">
+      <h4>Upload T2</h4>
+      <ol>
+        <li>Keep the three loose wire ends apart. Nothing connects to a battery yet.</li>
+        <li>Plug in USB and upload <code>firmware\hw_tests\T2_pullups</code> (board XIAO_ESP32C3). Serial monitor 115200; press <kbd>R</kbd>.</li>
+      </ol>
+      <p>The test turns on each pin's weak internal pull-down. Only a real 4.7 kΩ pull-up can still hold the pin high against it, so a missing or dry joint shows as LOW. Then it drives each pin low in turn to check the other doesn't follow (a bridge).</p>
+      <p class="done-when">the monitor shows <code>T2 PASS</code>.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp6" data-cp="6" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 6</span><span class="cp-title">Pull-ups present, no bridges</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div class="cp-cols">
+        <div>
+          <p class="cp-lbl">Pass when</p>
+          <ul>
+            <li>Both pins read <code>HIGH - 4.7k pull-up present</code>.</li>
+            <li>The short check reads <code>OK</code> and the last line is <code>T2 PASS</code>.</li>
+          </ul>
+        </div>
+        <figure class="shot" id="cp6-fig" data-comment-target>
+          <pre data-out data-src="T2_pullups">T2 Pull-ups (battery not connected)
+D1 (data):   HIGH - 4.7k pull-up present
+D2 (enable): HIGH - 4.7k pull-up present
+D1 to D2 short check: OK
+T2 PASS</pre>
+          <figcaption>Exact text.</figcaption>
+        </figure>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp6-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp6-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp6" hidden>Comment</button></div>
+      <details class="cp-help" id="cp6-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp6-d1-low" data-comment-target><td><code>T2 FAIL: D1 reads LOW</code></td><td>Unplug USB. Reflow R1's tips on D1 and 3V3 (step 4.4). Check the blue wire's other end isn't touching the black wire's end.</td></tr>
+            <tr id="cp6-d2-low" data-comment-target><td><code>T2 FAIL: D2 reads LOW</code></td><td>Unplug USB. Reflow R2's tips on D2 and 3V3 (step 4.5); on 3V3 both tips must be in the solder. Check the yellow wire's other end.</td></tr>
+            <tr id="cp6-short" data-comment-target><td><code>T2 FAIL: D1 and D2 are joined</code></td><td>Unplug USB. A bridge between the D1 and D2 joints, or the blue and yellow wire ends touching. Wick it off with solder braid and run T2 again.</td></tr>
+            <tr id="cp6-board-gone" data-comment-target><td>The COM port disappeared after soldering</td><td>A bridge to 5V or between 3V3 and GND. Unplug at once. Meter on continuity: 3V3 to GND must not beep, 3V3 to 5V must not beep. Find and remove the bridge.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p5">
+  <p class="part">Part 5 · about 40 minutes</p>
+  <h2>The connector, the spade, and the first battery talk</h2>
+  <p class="lead">Blue to contact 2, yellow to contact 6, black to the spade. Then a continuity check, and T3 asks the battery for its ROM ID and cell voltages.</p>
+  <div class="note caution">
+    <p class="eyebrow">Before you start</p>
+    <p>Unplug USB, and keep the battery off the bench until step 5.5.</p>
+  </div>
+  <ol class="steps">
+    <li id="s51" data-comment-target><div class="no"><span>5.1</span><input type="checkbox" id="chk-s51" data-step="s51" aria-label="Step 5.1 done"></div><div class="body">
+      <h4>Put sleeves on the wires first</h4>
+      <ol>
+        <li>Slide a 1 cm piece of 3 mm heat-shrink onto the blue wire and another onto the yellow wire, pushed well back from the free ends. They cover the connector joints in step 5.3.</li>
+        <li>Slide the 1 cm piece of 5 mm heat-shrink onto the black wire, also well back. It covers the spade's crimp in step 5.2.</li>
+      </ol>
+      <p class="done-when">three sleeves are on the wires, away from the ends.</p>
+    </div></li>
+    <li id="s52" data-comment-target><div class="no"><span>5.2</span><input type="checkbox" id="chk-s52" data-step="s52" aria-label="Step 5.2 done"></div><div class="body">
+      <h4>Put the spade on the black wire</h4>
+      <ol>
+        <li>Crimp the spade onto the black wire's free end. If you have no crimper, squeeze the tabs round the bare wire with pliers and add a little solder.</li>
+        <li>Slide the 5 mm sleeve from step 5.1 down over the crimp, leaving the flat tab bare, and shrink it.</li>
+      </ol>
+      <p class="done-when">a firm tug doesn't pull the wire out of the spade.</p>
+    </div></li>
+    <li id="s53" data-comment-target><div class="no"><span>5.3</span><input type="checkbox" id="chk-s53" data-step="s53" aria-label="Step 5.3 done"></div><div class="body">
+      <h4>Solder blue to contact 2 and yellow to contact 6</h4>
+      <ol>
+        <li><span class="sw b"></span>Blue: wrap its tinned end round the tail of <b>contact 2</b> (dotted, second from the "−" end) and solder.</li>
+        <li><span class="sw y"></span>Yellow: same on the tail of <b>contact 6</b>.</li>
+        <li>Slide each wire's 3 mm heat-shrink down over its joint and shrink it.</li>
+      </ol>
+      <p>The tails are 2.54 mm apart. Contact 2's neighbours are 1 and 3, and contact 6's are 5 and 7: solder on any of those would join a line to a contact the battery uses for something else. Keep the joints small.</p>
+      <p class="done-when">both joints are covered and no solder reaches a neighbouring tail.</p>
+    </div></li>
+    <li id="s54" data-comment-target><div class="no"><span>5.4</span><input type="checkbox" id="chk-s54" data-step="s54" aria-label="Step 5.4 done"></div><div class="body">
+      <h4>Continuity check</h4>
+      <ol>
+        <li>Off the battery, USB unplugged. Meter on continuity (the beep setting).</li>
+        <li>Probe each pair in the checkpoint below. Touch the connector's contacts on the mating face, the side that will touch the battery.</li>
+      </ol>
+      <p class="done-when">all seven results match checkpoint 7.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp7" data-cp="7" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 7</span><span class="cp-title">Continuity</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div>
+        <p class="cp-lbl">Pass when</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Probe</th><th>And</th><th>Should</th></tr></thead>
+          <tbody>
+            <tr id="cp7-d1-c2" data-comment-target><td>XIAO D1 pad</td><td>contact 2</td><td>beep</td></tr>
+            <tr id="cp7-d2-c6" data-comment-target><td>XIAO D2 pad</td><td>contact 6</td><td>beep</td></tr>
+            <tr id="cp7-gnd-spade" data-comment-target><td>XIAO GND pad</td><td>the spade</td><td>beep</td></tr>
+            <tr id="cp7-c2-c1" data-comment-target><td>contact 2</td><td>contacts 1 and 3</td><td>silence</td></tr>
+            <tr id="cp7-c6-c5" data-comment-target><td>contact 6</td><td>contacts 5 and 7 (skip 7 if your connector has none)</td><td>silence</td></tr>
+            <tr id="cp7-c2-c6" data-comment-target><td>contact 2</td><td>contact 6</td><td>silence</td></tr>
+            <tr id="cp7-spade-c2" data-comment-target><td>the spade</td><td>contacts 2 and 6</td><td>silence</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp7-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp7-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp7" hidden>Comment</button></div>
+      <details class="cp-help" id="cp7-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp7-no-beep" data-comment-target><td>A "beep" pair is silent</td><td>A dry joint at one end. Reflow both ends of that wire (step 4.3 at the XIAO, step 5.3 or 5.2 at the far end).</td></tr>
+            <tr id="cp7-neighbour" data-comment-target><td>Contact 2 beeps to 1 or 3, or 6 to 5 or 7</td><td>A solder bridge at the connector's tails. Slit the heat-shrink, wick the bridge, re-sleeve.</td></tr>
+            <tr id="cp7-c2-c6-beep" data-comment-target><td>Contact 2 beeps to contact 6</td><td>The bridge is at the XIAO's D1 and D2 pads (steps 4.3 to 4.5). Run T2 again; it finds this too.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li id="s55" data-comment-target><div class="no"><span>5.5</span><input type="checkbox" id="chk-s55" data-step="s55" aria-label="Step 5.5 done"></div><div class="body">
+      <h4>Seat it on a battery and run T3</h4>
+      <ol>
+        <li>Re-check the marked minus slot with the meter (step 2.1): black probe in it, red in the other, reading positive. This is the one mistake that kills the XIAO.</li>
+        <li>Push the spade into the minus slot.</li>
+        <li>Press the connector onto the yellow block, "−" end towards the minus slot, and hold it there by hand (or with a rubber band round the pack).</li>
+        <li>Plug in USB. Upload <code>firmware\hw_tests\T3_battery_link</code> (board XIAO_ESP32C3).</li>
+        <li>Serial monitor 115200; press <kbd>R</kbd>. To run it again, press <kbd>R</kbd> again.</li>
+      </ol>
+      <p class="done-when">the monitor shows <code>T3 PASS</code>.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp8" data-cp="8" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 8</span><span class="cp-title">The battery answers</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div class="cp-cols">
+        <div>
+          <p class="cp-lbl">Pass when</p>
+          <ul>
+            <li><code>Presence pulse (D1 data, D2 enable): yes</code>.</li>
+            <li>A 16-digit ROM ID, the 32-byte message and a model name print.</li>
+            <li>The five cell voltages are each 3.0–4.2 V and within about 0.05 V of each other on this healthy pack, and the pack voltage is about their sum. (T3 itself only fails outside 2.0–4.4 V.)</li>
+            <li>The last line is <code>T3 PASS</code>.</li>
+          </ul>
+        </div>
+        <figure class="shot" id="cp8-fig" data-comment-target>
+          <pre data-out data-src="T3_battery_link">T3 Battery link
+Data line idle: HIGH
+Presence pulse (D1 data, D2 enable): yes
+ROM ID: 0F06100A2B3C4D5E
+Message: 52 3A 00 10 C3 18 58 00 00 94 94 00 21 01 80 02 23 43 D0 00 00 00 00 00 02 02 00 67 00 10 02 73
+Model: BL1850B
+Pack: 20.207 V   Cells: 4.041 4.043 4.038 4.045 4.040 V
+T3 PASS</pre>
+          <figcaption>Your ROM ID, message, model and voltages will differ. Older packs print a model like BL1830 with no letter after it.</figcaption>
+        </figure>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp8-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp8-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp8" hidden>Comment</button></div>
+      <details class="cp-help" id="cp8-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp8-swapped" data-comment-target><td><code>T3 FAIL: the battery answers with the signal wires swapped</code></td><td>Your pack counts the other way. Unplug USB and take it off the battery. Cut both wires just behind the connector's sleeves, strip and tin them, slide on fresh 3 mm sleeves, and solder blue to the tail you marked 6 and yellow to the one marked 2. Run T3 again.</td></tr>
+            <tr id="cp8-no-answer" data-comment-target><td><code>T3 FAIL: no answer</code></td><td>In order: the spade isn't touching metal in the minus slot (push it further in); the connector isn't pressed flat onto the block; the pack is asleep (try a different pack, or press the pack's charge-level button once and run T3 again). If all three are fine, send me the output.</td></tr>
+            <tr id="cp8-held-low" data-comment-target><td><code>T3 FAIL: data line held LOW</code></td><td>The blue wire is on a contact that's tied to ground. Recheck step 2.2's count against the minus slot, and checkpoint 7.</td></tr>
+            <tr id="cp8-disagree" data-comment-target><td><code>two info reads did not agree</code> or <code>cell voltages did not</code></td><td>The link works but bits are getting lost. Press <kbd>R</kbd> to run it twice more. If it repeats, leave a comment with the output; the timing may need a tweak for your packs.</td></tr>
+            <tr id="cp8-odd-volts" data-comment-target><td><code>T3 FAIL: a cell voltage is outside 2.0-4.4 V</code></td><td>Either the pack answers in a format I haven't seen, or a cell really is that low. Leave a comment with the whole output and the model on the label.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p6">
+  <p class="part">Part 6 · about 15 minutes</p>
+  <h2>Install Cellmate and join Wi-Fi</h2>
+  <p class="lead">With no saved network, Cellmate starts its own hotspot. Your phone joins it, you pick your home network on the page, and it restarts on that network.</p>
+  <ol class="steps">
+    <li id="s61" data-comment-target><div class="no"><span>6.1</span><input type="checkbox" id="chk-s61" data-step="s61" aria-label="Step 6.1 done"></div><div class="body">
+      <h4>Upload Cellmate</h4>
+      <ol>
+        <li>Upload <code>firmware\cellmate\cellmate.ino</code> (board XIAO_ESP32C3).</li>
+        <li>Serial monitor 115200, line ending <b>New Line</b> (bottom right). Press <kbd>R</kbd>.</li>
+        <li>Note the hotspot name on the <code>Hotspot:</code> line. The last four characters are from this board's MAC address. If the monitor connected too late to show the boot lines, type <code>status</code> and press Enter.</li>
+      </ol>
+      <p class="done-when">the monitor shows the lines in checkpoint 9's first figure.</p>
+    </div></li>
+    <li id="s62" data-comment-target><div class="no"><span>6.2</span><input type="checkbox" id="chk-s62" data-step="s62" aria-label="Step 6.2 done"></div><div class="body">
+      <h4>Join the hotspot and save your network</h4>
+      <ol>
+        <li>On the phone, Wi-Fi settings: join <b>Cellmate-</b> plus the four characters, password <code>makita18v</code>.</li>
+        <li>Android may pop up a sign-in page by itself. If not, open Chrome and go to <code>http://192.168.4.1</code>.</li>
+        <li>Android may warn that the network has no internet and offer to disconnect. Choose to stay connected.</li>
+        <li>On the page, in the Wi-Fi card: press <b>Scan</b>, pick your home network, type its password, press <b>Save and restart</b>.</li>
+      </ol>
+      <p>Your home network must be 2.4 GHz; the ESP32-C3 can't see 5 GHz. A combined network that has both bands works.</p>
+      <p class="done-when">the page says <code>Saved. Cellmate restarts and joins</code> your network.</p>
+    </div></li>
+    <li id="s63" data-comment-target><div class="no"><span>6.3</span><input type="checkbox" id="chk-s63" data-step="s63" aria-label="Step 6.3 done"></div><div class="body">
+      <h4>Open it on your home network</h4>
+      <ol>
+        <li>Watch the serial monitor: it prints <code>Wi-Fi: connected, IP</code> and an address within about 15 seconds. If you miss it, type <code>status</code>.</li>
+        <li>Put the phone back on your home network. In Chrome open that IP address (for example <code>http://192.168.1.42</code>) and bookmark it.</li>
+        <li>On the laptop, <code>http://cellmate.local</code> also works.</li>
+      </ol>
+      <p>Phones don't always resolve <code>.local</code> names, which is why the IP is the phone's bookmark. To keep that address fixed, reserve it for Cellmate in your router's DHCP settings.</p>
+      <p class="done-when">the Cellmate page loads from your home network and its top right shows your network name and the IP.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp9" data-cp="9" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 9</span><span class="cp-title">On the network</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div class="cp-cols">
+        <div>
+          <p class="cp-lbl">Pass when</p>
+          <ul>
+            <li>First boot shows <code>Data line idle: HIGH (pull-up OK)</code> and a <code>Hotspot:</code> line.</li>
+            <li>After saving, the next boot shows <code>Wi-Fi: connected, IP</code> and an address.</li>
+            <li>The page opens at that address on the phone, from your home network.</li>
+          </ul>
+        </div>
+        <figure class="shot" id="cp9-fig" data-comment-target>
+          <pre data-out data-src="cellmate">Cellmate 2.0.0
+Data line idle: HIGH (pull-up OK)
+Wi-Fi: no saved network
+Hotspot: Cellmate-1A2B, password makita18v, open http://192.168.4.1
+Type help for commands.</pre>
+          <pre data-out data-src="cellmate">Cellmate 2.0.0
+Data line idle: HIGH (pull-up OK)
+Wi-Fi: joining HomeNet ...
+Wi-Fi: connected, IP 192.168.1.42, http://cellmate.local
+Type help for commands.</pre>
+          <figcaption>First boot, then after saving. Your hotspot suffix, network name and IP will differ.</figcaption>
+        </figure>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp9-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp9-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp9" hidden>Comment</button></div>
+      <details class="cp-help" id="cp9-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp9-idle-low" data-comment-target><td><code>Data line idle: LOW - check the 4.7k pull-up</code></td><td>With a battery seated, unseat it and press <kbd>R</kbd>. If it's still LOW, run T2 (step 4.6).</td></tr>
+            <tr id="cp9-no-hotspot" data-comment-target><td>The phone doesn't list the hotspot</td><td>Check the <code>Hotspot:</code> line printed. Move the phone within a metre; the antenna is still loose until Part 8.</td></tr>
+            <tr id="cp9-cant-join" data-comment-target><td><code>Wi-Fi: could not join</code> your network</td><td>Wrong password, or a 5 GHz-only network. It falls back to the hotspot by itself; join it again and re-enter the details.</td></tr>
+            <tr id="cp9-page-wont-load" data-comment-target><td>The IP doesn't load on the phone</td><td>The phone is still on the Cellmate hotspot or on mobile data. Put it on your home Wi-Fi. A guest network often blocks devices from seeing each other; use the main one.</td></tr>
+            <tr id="cp9-wrong-network" data-comment-target><td>You saved the wrong network</td><td>Type <code>wifi forget</code> in the serial monitor and press Enter. It restarts as the hotspot.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p7">
+  <p class="part">Part 7 · about 30 minutes</p>
+  <h2>First real reads, checked against the official tool</h2>
+  <p class="lead">Read a pack on the phone, then read the same pack with the official OBI-1 tool over USB and compare. That one comparison confirms the decoding fix on real hardware.</p>
+  <ol class="steps">
+    <li id="s71" data-comment-target><div class="no"><span>7.1</span><input type="checkbox" id="chk-s71" data-step="s71" aria-label="Step 7.1 done"></div><div class="body">
+      <h4>Read a pack on the phone</h4>
+      <ol>
+        <li>Seat the healthy pack from Part 5: spade in the minus slot, connector pressed on.</li>
+        <li>On the phone page, press <b>Read battery</b>. It takes about 3 seconds.</li>
+        <li>Press <b>LED test on</b>: the pack's charge-level LEDs all light. Press <b>LED test off</b>.</li>
+        <li>Write down the charge count, capacity, state and the five cell voltages.</li>
+      </ol>
+      <p>Each read is done twice and only accepted when both copies agree, so a garbled bit can't slip through as a wrong number.</p>
+      <p class="done-when">a card like checkpoint 10's figure, and the LEDs lit and went off.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp10" data-cp="10" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 10</span><span class="cp-title">First read on the phone</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div class="cp-cols">
+        <div>
+          <p class="cp-lbl">Pass when</p>
+          <ul>
+            <li>The card shows the model from the pack's label, five cell bars with voltages, pack voltage, spread and temperatures.</li>
+            <li>Capacity matches the label (a BL1850B reads <code>5.0 Ah</code>).</li>
+            <li>Made is a plausible date, Charge count is a plausible number for the pack's age.</li>
+            <li>The LED test lit all the pack's LEDs.</li>
+          </ul>
+        </div>
+        <figure class="shot" id="cp10-fig" data-comment-target>
+          <div class="phone" role="img" aria-label="Cellmate page after a read">
+            <div class="pbtn">Read battery</div>
+            <div class="pc">
+              <div class="ptop"><div><div class="pm">BL1850B</div><div class="pl">Read in 2.4 s.</div></div><div><span class="pb">OK</span><div class="pu">UNLOCKED</div></div></div>
+              <div class="cells">
+                <div><div class="bar"><div class="fill" style="height:89%"></div></div><div class="cv">4.041</div></div>
+                <div><div class="bar"><div class="fill" style="height:89%"></div></div><div class="cv">4.043</div></div>
+                <div><div class="bar"><div class="fill" style="height:88%"></div></div><div class="cv">4.038</div></div>
+                <div><div class="bar"><div class="fill" style="height:89%"></div></div><div class="cv">4.045</div></div>
+                <div><div class="bar"><div class="fill" style="height:89%"></div></div><div class="cv">4.040</div></div>
+              </div>
+              <div class="ps"><span>Pack <b>20.21 V</b></span><span>Spread <b>7 mV</b></span><span>Temps <b>21.4 / 22.0 °C</b></span></div>
+              <dl><dt>Charge count</dt><dd>118</dd><dt>Capacity</dt><dd>5.0 Ah</dd><dt>Made</dt><dd>2015-06-16</dd><dt>Status code</dt><dd>0x00</dd></dl>
+            </div>
+          </div>
+          <figcaption>Sample values. Your numbers will differ.</figcaption>
+        </figure>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp10-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp10-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp10" hidden>Comment</button></div>
+      <details class="cp-help" id="cp10-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp10-no-battery" data-comment-target><td><code>No battery answering</code></td><td>Same causes as checkpoint 8's "no answer". Reseat the spade and connector, then read again.</td></tr>
+            <tr id="cp10-stuck-low" data-comment-target><td><code>Data line is stuck low</code></td><td>Unseat the battery and read once: if it still says stuck low, the problem is at the XIAO (run T2, step 4.6). If not, the connector is on the wrong contact (checkpoint 7).</td></tr>
+            <tr id="cp10-volts-not-clean" data-comment-target><td><code>Info read, but voltages did not read cleanly twice in a row</code></td><td>The card shows the info but no cells. Read again twice. If it persists on one pack only, note the model and leave a comment.</td></tr>
+            <tr id="cp10-capacity-wrong" data-comment-target><td>Capacity or charge count look absurd (0.0 Ah, 4095 cycles)</td><td>Do step 7.2 on this pack and comment with both tools' numbers. That's the decoding question this build exists to settle.</td></tr>
+            <tr id="cp10-leds" data-comment-target><td>LED test does nothing, or <code>No answer from the battery</code></td><td>Some packs don't take the test command. Not a failure if the read worked; mention the model in a comment.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li id="s72" data-comment-target><div class="no"><span>7.2</span><input type="checkbox" id="chk-s72" data-step="s72" aria-label="Step 7.2 done"></div><div class="body">
+      <h4>Read the same pack with the official OBI-1 tool</h4>
+      <ol>
+        <li>Close the Arduino serial monitor. Only one program can use the COM port.</li>
+        <li>In Chrome on the laptop, open <a href="https://openbatteryinformation.github.io/obi.html">openbatteryinformation.github.io/obi.html</a>.</li>
+        <li>Battery module: <b>LXT</b>. Interface: <b>Arduino OBI</b>. Leave <b>Reset board on connect</b> unticked.</li>
+        <li>Press <b>Connect</b> and pick the XIAO's COM port. It reports <code>Firmware version: 2.0.0</code>.</li>
+        <li>Press <b>Read battery</b>.</li>
+        <li>Compare with your notes from step 7.1.</li>
+      </ol>
+      <p>Cellmate's USB port speaks the same protocol as the upstream Arduino firmware, so the official tool works with it unchanged. It's also a fallback if Wi-Fi ever misbehaves.</p>
+      <p class="done-when">you have both sets of numbers side by side.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp11" data-cp="11" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 11</span><span class="cp-title">Cellmate agrees with OBI-1</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div>
+        <p class="cp-lbl">Pass when</p>
+        <ul>
+          <li><b>Exactly equal:</b> Model, Charge count, State (LOCKED or UNLOCKED), Status code, Manufacturing date (OBI-1 shows it as day/month/year), Capacity, ROM ID.</li>
+          <li><b>Within 0.01 V:</b> each cell voltage. <b>Within 1 °C:</b> the temperatures. They're live readings taken a minute apart.</li>
+        </ul>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp11-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp11-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp11" hidden>Comment</button></div>
+      <details class="cp-help" id="cp11-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp11-differs" data-comment-target><td>A fixed field differs</td><td>Leave a comment listing both tools' values, and paste OBI-1's "Battery message" line (it's the same bytes as Cellmate's "Raw battery message"). I'll fix the decoder.</td></tr>
+            <tr id="cp11-no-connect" data-comment-target><td>OBI-1 can't connect, or the port is greyed out</td><td>The serial monitor is still open. Close it, unplug and replug USB, connect again.</td></tr>
+            <tr id="cp11-no-version" data-comment-target><td>OBI-1 connects but no firmware version appears</td><td>Unplug and replug USB, wait five seconds for Cellmate to boot, then connect again.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li id="s73" data-comment-target><div class="no"><span>7.3</span><input type="checkbox" id="chk-s73" data-step="s73" aria-label="Step 7.3 done"></div><div class="body">
+      <h4>Read every pack you own and name them</h4>
+      <ol>
+        <li>Power Cellmate from any USB charger, or keep it on the laptop. Between packs: USB off, connector off, spade out; then spade, connector, USB on the next.</li>
+        <li>For each pack: seat Cellmate, press <b>Read battery</b>, move to the next.</li>
+        <li>In <b>Your batteries</b>, press <b>Name</b> on each row and give it a name you'll recognise (where it lives, or what's written on it).</li>
+      </ol>
+      <p>Each pack is remembered by its ROM ID, the serial number burned into its chip, so names stick even though all your BL1850Bs look alike. History survives power-off and firmware updates. The Cycles column shows the charge count when first seen and now.</p>
+      <p class="done-when">every pack has a row with a name.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp12" data-cp="12" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 12</span><span class="cp-title">Every pack on file</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div>
+        <p class="cp-lbl">Pass when</p>
+        <ul>
+          <li><b>Your batteries</b> has one row per pack you own, each with the right capacity and a name.</li>
+          <li>Re-reading a pack updates its row rather than adding a new one.</li>
+          <li>Any pack marked <code>BAD</code> or <code>WATCH</code> is one you'd believe it of. See "Reading the health badge" below.</li>
+        </ul>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp12-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp12-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp12" hidden>Comment</button></div>
+      <details class="cp-help" id="cp12-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp12-duplicate" data-comment-target><td>A pack appears twice</td><td>Its ROM ID read differently once. Each row shows its ROM ID under the name: press <b>Forget</b> on the one that differs from the read card's ROM ID, and leave a comment with both IDs.</td></tr>
+            <tr id="cp12-old-model" data-comment-target><td>A pack shows "diagnostics only"</td><td>It's an older F0513-chip pack. It reads but can't run the LED test or Clear errors; the official tool has the same limit.</td></tr>
+            <tr id="cp12-last-read" data-comment-target><td>Last read says <code>clock not set</code></td><td>Reads made while Cellmate was on its hotspot have no time. They fill in on the next read over home Wi-Fi.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="p8">
+  <p class="part">Part 8 · about 30 minutes</p>
+  <h2>Into the case</h2>
+  <p class="lead">The MakerWorld OBI enclosure was drawn around this charger connector. The XIAO (21 × 17.8 mm) is about the size of the ESP32-C3 Super Mini its author fitted with a small wedge, so it should sit in the same space. I couldn't open the files from here, so step 8.1 is a fit check before anything is closed.</p>
+  <ol class="steps">
+    <li id="s81" data-comment-target><div class="no"><span>8.1</span><input type="checkbox" id="chk-s81" data-step="s81" aria-label="Step 8.1 done"></div><div class="body">
+      <h4>Fit everything, nothing fixed yet</h4>
+      <ol>
+        <li>Take Cellmate off the battery (USB first, then the connector, then the spade).</li>
+        <li>Press the connector into its pocket, contacts facing out.</li>
+        <li>Feed the spade out through the exit you found in step 4.1.</li>
+        <li>Set the XIAO in its place, USB socket at the cable opening. Fold the wires into the space between, none crossing the connector's back.</li>
+        <li>Close the lid without forcing it.</li>
+      </ol>
+      <p>If the XIAO slides about, measure the gap on each side with calipers (between the board's edge and the wall) and send me the numbers; I'll send a wedge STL. If the USB socket doesn't line up with the opening, measure how far off it is and send that too.</p>
+      <p class="done-when">everything fits, the lid closes, and the USB cable plugs in.</p>
+    </div></li>
+    <li id="s82" data-comment-target><div class="no"><span>8.2</span><input type="checkbox" id="chk-s82" data-step="s82" aria-label="Step 8.2 done"></div><div class="body">
+      <h4>Whole-system check, case open</h4>
+      <ol>
+        <li>Lid off, everything in its final place, nothing glued. Lay the antenna loosely on the face that will be away from the battery (step 4.1).</li>
+        <li>Seat it on a pack (spade, connector, then USB) and go down checkpoint 13's list.</li>
+      </ol>
+      <p class="done-when">every line of checkpoint 13 is true.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp13" data-cp="13" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 13</span><span class="cp-title">Whole system, before the case closes</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div>
+        <p class="cp-lbl">Pass when</p>
+        <ul>
+          <li><b>Boot:</b> serial shows <code>Wi-Fi: connected, IP</code> and the page loads on the phone.</li>
+          <li><b>Signal:</b> type <code>status</code> in the serial monitor; the Wi-Fi line shows a signal better than −75 dBm. Note the number for checkpoint 14.</li>
+          <li><b>Read:</b> three reads in a row all succeed, with the same charge count each time.</li>
+          <li><b>LEDs:</b> LED test on lights the pack; off turns them off.</li>
+          <li><b>Reseat:</b> lift the connector off, read (says <code>No battery answering</code>), put it back, read (works).</li>
+          <li><b>Second pack:</b> move to another pack and read; its row appears or updates in Your batteries.</li>
+          <li><b>USB bridge:</b> with the serial monitor closed, OBI-1 still connects and reads (step 7.2).</li>
+        </ul>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp13-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp13-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp13" hidden>Comment</button></div>
+      <details class="cp-help" id="cp13-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp13-weak-signal" data-comment-target><td>Signal −75 dBm or weaker</td><td>The antenna is folded against the board or near the pack. Lay it flat on the face away from the battery, as far from the XIAO's shield as its lead allows.</td></tr>
+            <tr id="cp13-reads-flaky" data-comment-target><td>Reads fail only once things are folded in</td><td>A wire is pulling the connector off the block, or the spade is lifting. Take it off the battery and unplug USB, re-route so the wires don't tug, and repeat checkpoint 7.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li id="s83" data-comment-target><div class="no"><span>8.3</span><input type="checkbox" id="chk-s83" data-step="s83" aria-label="Step 8.3 done"></div><div class="body">
+      <h4>Close it up</h4>
+      <ol>
+        <li>Off the battery, USB unplugged.</li>
+        <li>Peel the antenna's backing and press it flat on the inside of the face away from the battery.</li>
+        <li>Seat the connector in its pocket first, then the XIAO (with the wedge, if you needed one), so the board isn't pushed past the connector.</li>
+        <li>Fold the wires so none crosses the connector's back, and feed the spade out.</li>
+        <li>Close the lid the way the design closes (snap or screws, as printed).</li>
+      </ol>
+      <p class="done-when">closed, with the USB cable plugging in cleanly.</p>
+    </div></li>
+  </ol>
+
+  <div class="cp" id="cp14" data-cp="14" data-comment-target>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 14</span><span class="cp-title">Closed and working</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-body">
+      <div>
+        <p class="cp-lbl">Pass when</p>
+        <ul>
+          <li>Seated on a pack, a read works from the phone.</li>
+          <li><code>status</code> shows a signal no more than 10 dBm weaker than the number you noted at checkpoint 13.</li>
+        </ul>
+      </div>
+      <div class="cp-actions"><button type="button" class="b-pass" id="cp14-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp14-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp14" hidden>Comment</button></div>
+      <details class="cp-help" id="cp14-help"><summary>If it fails</summary>
+        <div class="tbl"><table>
+          <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
+          <tbody>
+            <tr id="cp14-read-fails" data-comment-target><td>Worked open, fails closed</td><td>Closing pinched a wire or pushed the connector back in its pocket. Open it (off the battery, USB unplugged), repeat checkpoint 7, re-route.</td></tr>
+            <tr id="cp14-signal-drop" data-comment-target><td>Signal more than 10 dBm weaker</td><td>The antenna ended up against the shield or the battery face. Move it.</td></tr>
+          </tbody>
+        </table></div>
+        <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="use">
+  <p class="eyebrow">Reference</p>
+  <h2>Using Cellmate</h2>
+  <h3>Reading the health badge</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Badge</th><th>Means</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr id="use-ok" data-comment-target><td>OK</td><td>Cells within 50 mV of each other, all between 2.5 and 4.25 V.</td><td>Nothing.</td></tr>
+      <tr id="use-watch" data-comment-target><td>WATCH</td><td>Spread 50–100 mV.</td><td>Charge it fully on a Makita charger, rest an hour, read again. Balance often recovers after a full charge.</td></tr>
+      <tr id="use-bad" data-comment-target><td>BAD</td><td>Spread over 100 mV, or a cell under 2.5 V or over 4.25 V.</td><td>Treat the pack as suspect. Don't clear its lock without understanding why.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Absolute voltage mostly tells you how charged the pack is. The spread between cells is the health signal: a weak cell sags first and drags the pack's protection with it.</p>
+
+  <h3>Clearing a locked pack</h3>
+  <p>A pack locks itself when its controller sees a fault. Sometimes the fault was real and passing (a deep discharge that's since been recharged), sometimes it's still there. <b>Clear errors</b> sends the same test-mode and reset commands as the official tool, then reads the pack again and tells you whether it now reports UNLOCKED.</p>
+  <p>Cellmate refuses to clear when the cells look unhealthy: any cell under 2.5 V, over 4.25 V, or a spread over 100 mV. Ticking "I understand; clear it anyway" overrides that. A deeply discharged cell can be damaged inside; a pack that locks again soon after clearing has a real fault and should be retired. Charge a locked pack only on a Makita charger, where you can watch it, and not unattended.</p>
+
+  <h3>Serial commands</h3>
+  <p>Serial monitor at 115200, line ending New Line. Type a command and press Enter.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Command</th><th>Does</th></tr></thead>
+    <tbody>
+      <tr id="use-cmd-read" data-comment-target><td class="m">read</td><td>A full read, printed as text (same as the phone's Read)</td></tr>
+      <tr id="use-cmd-status" data-comment-target><td class="m">status</td><td>Version, data-line idle level, Wi-Fi network, IP and signal, packs remembered</td></tr>
+      <tr id="use-cmd-fleet" data-comment-target><td class="m">fleet</td><td>The history, one line per pack</td></tr>
+      <tr id="use-cmd-leds" data-comment-target><td class="m">leds on · leds off</td><td>The pack's LED test</td></tr>
+      <tr id="use-cmd-clear" data-comment-target><td class="m">clear · clear force</td><td>Clear errors, with or without the health guard</td></tr>
+      <tr id="use-cmd-wifi" data-comment-target><td class="m">wifi forget</td><td>Forget the saved network and restart as the hotspot</td></tr>
+      <tr id="use-cmd-reboot" data-comment-target><td class="m">reboot</td><td>Restart</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Wireless updates</h3>
+  <p>Once Cellmate is on your network, the Arduino IDE lists it under Tools ▸ Port as a network port called <code>cellmate</code>. Pick it and upload as usual; the password is <code>makita18v</code>. USB stays the fallback.</p>
+
+  <h3>What changed from obi-esp32</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Area</th><th>obi-esp32</th><th>Cellmate</th></tr></thead>
+    <tbody>
+      <tr id="use-diff-decode" data-comment-target><td>Charge count, lock, status, capacity</td><td>Read two bytes off</td><td>Same bytes as the official decoder, tested</td></tr>
+      <tr id="use-diff-old" data-comment-target><td>Older F0513 packs</td><td>Model digits reversed, clear commands missing</td><td>Official order and sequence</td></tr>
+      <tr id="use-diff-timing" data-comment-target><td>Bit timing with Wi-Fi on</td><td>Interrupts could stretch a bit</td><td>Each bit slot protected; each read done twice and compared</td></tr>
+      <tr id="use-diff-stale" data-comment-target><td>Pulled battery</td><td>Kept showing the last pack as a success</td><td>Each read starts clean</td></tr>
+      <tr id="use-diff-wifi" data-comment-target><td>Wi-Fi setup</td><td>Name and password compiled in</td><td>Setup hotspot and page</td></tr>
+      <tr id="use-diff-safety" data-comment-target><td>Reset and LED actions</td><td>Plain links, always "success", no OTA password</td><td>Button presses only, real result, guard on clearing, OTA password</td></tr>
+      <tr id="use-diff-serial" data-comment-target><td>USB serial</td><td>Could hang the web page on a partial packet</td><td>Timeouts; text commands added</td></tr>
+      <tr id="use-diff-history" data-comment-target><td>History</td><td>None</td><td>Every pack by ROM ID, with names</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="trouble">
+  <p class="eyebrow">When it doesn't</p>
+  <h2>Troubleshooting</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
+    <tbody>
+      <tr id="trouble-other-devices" data-comment-target><td>The XIAO shows under <b>Other devices</b> in Device Manager</td><td>Rare on Windows 10/11, which has the driver built in. Unplug, hold <kbd>B</kbd>, plug in, release <kbd>B</kbd>; it appears as a COM port in download mode. Upload, then tap <kbd>R</kbd>.</td></tr>
+      <tr id="trouble-no-com" data-comment-target><td>No COM port at all</td><td>Charge-only cable, or a hub. Use another cable straight into the laptop.</td></tr>
+      <tr id="trouble-page-slow" data-comment-target><td>The page waits a few seconds on Read</td><td>Normal: a full read is five battery transactions (info twice, model, voltages twice), each with a 0.4 s wake-up, so about 2.5 seconds.</td></tr>
+      <tr id="trouble-lost-contact" data-comment-target><td><code>Lost contact with Cellmate</code> on the page</td><td>The phone left the network or Cellmate restarted. Reload the page.</td></tr>
+      <tr id="trouble-ip-changed" data-comment-target><td>The bookmark stopped working</td><td>Your router gave Cellmate a new address. Read it from <code>status</code> on serial, or reserve one in the router's DHCP settings.</td></tr>
+      <tr id="trouble-away" data-comment-target><td>Using it away from home</td><td>If the saved network isn't found within 15 seconds, Cellmate starts its hotspot. Join <b>Cellmate-</b>… and open <code>http://192.168.4.1</code>.</td></tr>
+      <tr id="trouble-14v" data-comment-target><td>A 14.4 V or 40 V pack</td><td>Not supported. 14.4 V packs have four cells and 40 V XGT packs use a different connector and protocol.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>When you're stuck</h3>
+  <p>Comment on the step or checkpoint where you are: press <b>Comment</b> on a checkpoint, or click any step, table row or figure in comment mode. Say what the serial monitor or the page shows and how it's wired, then press <b>Send to Claude</b>. The comment carries its own location, so there's no need to explain where you are. For a battery that reads oddly, paste the "Raw battery message" line from the read card; that's usually enough for me to fix the decoder. For a photo, post it in the build chat with a one-line pointer to the comment.</p>
+</section>
+</div>
+
+<script>
+(function () {
+  var KEY = 'cellmate-build-v1';
+  var state = { steps: {}, cps: {} };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && typeof p === 'object') { state.steps = p.steps || {}; state.cps = p.cps || {}; }
+    }
+  } catch (e) {}
+  var remote = null;
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    if (remote) remote.push();
+  }
+
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-step]'));
+  var cps = Array.prototype.slice.call(document.querySelectorAll('.cp'));
+  var count = document.getElementById('count');
+
+  function render() {
+    boxes.forEach(function (b) {
+      var on = !!state.steps[b.getAttribute('data-step')];
+      b.checked = on;
+      b.closest('li').classList.toggle('done', on);
+    });
+    var passed = 0, failed = 0;
+    cps.forEach(function (cp) {
+      var n = cp.getAttribute('data-cp');
+      var v = state.cps[n] || '';
+      cp.classList.toggle('pass', v === 'pass');
+      cp.classList.toggle('fail', v === 'fail');
+      cp.querySelector('.cp-stamp').textContent = v === 'pass' ? 'Pass' : v === 'fail' ? 'Fail' : 'Not run';
+      cp.querySelector('.b-pass').setAttribute('aria-pressed', v === 'pass' ? 'true' : 'false');
+      cp.querySelector('.b-fail').setAttribute('aria-pressed', v === 'fail' ? 'true' : 'false');
+      var lamp = document.querySelector('.lamp[data-lamp="' + n + '"]');
+      if (lamp) {
+        lamp.classList.toggle('pass', v === 'pass');
+        lamp.classList.toggle('fail', v === 'fail');
+        lamp.setAttribute('aria-label', 'Checkpoint ' + n + (v ? ': ' + v : ': not run'));
+      }
+      if (v === 'pass') passed++;
+      if (v === 'fail') failed++;
+    });
+    var text = passed + ' of ' + cps.length + ' checkpoints passed';
+    if (failed) text += ' · ' + failed + ' failed';
+    if (passed === cps.length) text = 'All ' + cps.length + ' checkpoints passed. Go read some batteries.';
+    count.textContent = text;
+  }
+
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () {
+      state.steps[b.getAttribute('data-step')] = b.checked;
+      save(); render();
+    });
+  });
+  cps.forEach(function (cp) {
+    var n = cp.getAttribute('data-cp');
+    var help = cp.querySelector('details.cp-help');
+    cp.querySelector('.b-pass').addEventListener('click', function () {
+      state.cps[n] = state.cps[n] === 'pass' ? '' : 'pass';
+      if (state.cps[n] === 'pass' && help) help.open = false;
+      save(); render();
+    });
+    cp.querySelector('.b-fail').addEventListener('click', function () {
+      state.cps[n] = state.cps[n] === 'fail' ? '' : 'fail';
+      if (state.cps[n] === 'fail' && help) help.open = true;
+      save(); render();
+    });
+    if (state.cps[n] === 'fail' && help) help.open = true;
+  });
+
+  var reset = document.getElementById('reset'), armed = false, timer;
+  reset.addEventListener('click', function () {
+    if (!armed) {
+      armed = true; reset.textContent = 'Click again to clear';
+      timer = setTimeout(function () { armed = false; reset.textContent = 'Clear ticks'; }, 3500);
+      return;
+    }
+    clearTimeout(timer); armed = false; reset.textContent = 'Clear ticks';
+    state = { steps: {}, cps: {} };
+    cps.forEach(function (cp) { var h = cp.querySelector('details.cp-help'); if (h) h.open = false; });
+    save(); render();
+  });
+
+  render();
+
+  // Marks are also kept in this artifact's database, one private document per person, so they follow you
+  // between devices and Claude can read them (ArtifactData: collection "data/users/me", document "marks").
+  // Browser storage stays as the instant first paint, and the fallback where the database isn't available.
+  (async function () {
+    try {
+      if (!window.claude || typeof claude.use !== 'function') return;
+      var db = await claude.use('db'), user = await claude.use('user');
+      if (!db || !user) return;
+      var uid = await user.id();
+      if (!uid) return;
+      var ref = db.doc('data/users/' + uid + '/marks');
+      var busy = false, dirty = false, pending = false, timer = null, first = true;
+      function write() {
+        if (busy) { dirty = true; return; }
+        busy = true; dirty = false;
+        ref.set({ steps: state.steps, cps: state.cps, updatedAt: new Date().toISOString() })
+          .catch(function () {})
+          .then(function () { busy = false; if (dirty) write(); else pending = false; });
+      }
+      remote = { push: function () { pending = true; clearTimeout(timer); timer = setTimeout(write, 600); } };
+      ref.onSnapshot(function (snap) {
+        if (pending) return;                            // a change of ours is on its way; an older copy must not undo it
+        var d = snap.exists ? snap.data() : null;
+        if (d && d.steps && d.cps) {
+          state.steps = Object.assign({}, d.steps);
+          state.cps = Object.assign({}, d.cps);
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+          render();
+        } else if (first && (Object.keys(state.steps).length || Object.keys(state.cps).length)) {
+          remote.push();                                // first time on this guide: carry this browser's marks up
+        }
+        first = false;
+      }, function () {});
+    } catch (e) {}
+  })();
+
+  // The Comment button opens claude.ai's own comment composer on that checkpoint.
+  (async function () {
+    try {
+      if (!window.claude || typeof claude.use !== 'function') return;
+      var comments = await claude.use('comments');
+      if (!comments) return;
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('.b-stuck'));
+      buttons.forEach(function (b) {
+        b.hidden = false;
+        b.addEventListener('click', function () {
+          var cp = document.getElementById(b.getAttribute('data-for'));
+          comments.openComposer({ element: cp }).catch(function (e) {
+            var code = e && e.code;
+            if (code === 'unavailable' || code === 'not_granted' || code === 'capability_disabled' || code === 'capability_removed') {
+              buttons.forEach(function (x) { x.hidden = true; });
+            }
+          });
+        });
+      });
+    } catch (e) {}
+  })();
+})();
+</script>

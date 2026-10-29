@@ -1,0 +1,6 @@
+cellmate | esp32:esp32:XIAO_ESP32C3 | Sketch uses 1110701 bytes (84%) of program storage space. Maximum is 1310720 bytes.
+cellmate-supermini | esp32:esp32:nologo_esp32c3_super_mini | Sketch uses 1110745 bytes (84%) of program storage space. Maximum is 1310720 bytes.
+T1_board_alive | esp32:esp32:XIAO_ESP32C3 | Sketch uses 932095 bytes (71%) of program storage space. Maximum is 1310720 bytes.
+T2_pullups | esp32:esp32:XIAO_ESP32C3 | Sketch uses 275614 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+T3_battery_link | esp32:esp32:XIAO_ESP32C3 | Sketch uses 279788 bytes (21%) of program storage space. Maximum is 1310720 bytes.
+core: esp32:esp32 3.3.12
