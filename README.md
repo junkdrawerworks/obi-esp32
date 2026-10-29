@@ -4,6 +4,8 @@ A Makita LXT 18V battery reader on a Seeed XIAO ESP32-C3. It clips onto a pack w
 
 Cellmate is a rework of [appositeit/obi-esp32](https://github.com/appositeit/obi-esp32), itself a port of Martin Jansson's [Open Battery Information](https://github.com/mnh-jansson/open-battery-information). The USB port still speaks the upstream OBI bridge protocol, so the official [OBI-1 web tool](https://openbatteryinformation.github.io/obi.html) works with it too.
 
+**Repo:** https://github.com/markjf99702/obi-esp32 (branch `cellmate`)
+
 **Build guide (14 checkpoints):** https://claude.ai/artifact/DQ4LrXLjCr4XqhgVCseeU5 (a copy is at `guide/build-guide.html` and works offline).
 
 ## What this version adds
