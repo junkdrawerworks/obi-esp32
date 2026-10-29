@@ -182,6 +182,10 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   <h2>Firmware compiles and its decoding matches the official tool. Nothing has touched a battery yet.</h2>
   <p class="lead">Cellmate and the three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (the main sketch also for a C3 Super Mini). The battery decoder passes 21 PC checks, two of which compare it with the official OBI-1 decoder on 20,000 random battery responses each. The phone page runs in demo mode in a browser with no errors.</p>
   <p><b>Not verified yet:</b> nothing has run on real hardware. The one-wire timing is copied unchanged from the upstream firmware, which is proven on real packs, but the Wi-Fi-safe version of it, the hotspot and the history are new. The connector's contact numbering comes from two independent write-ups that agree (contact 2 data, contact 6 enable, counted from the minus end); test T3 in Part 5 catches swapped wires. I couldn't open the MakerWorld case files from here, so the XIAO's fit in that case is unconfirmed until steps 4.1 and 8.1.</p>
+  <div class="note">
+    <p class="eyebrow">Updated 28 Oct, evening</p>
+    <p>The ground spade is now a red male terminal from your TICONN kit, so nothing is left to buy but the connector. Steps 2.1, 5.1 and 5.2 changed; the 5 mm heat-shrink is gone.</p>
+  </div>
   <p>Tick each step as you finish it and mark each checkpoint Pass or Fail. A failed checkpoint opens its own fix list. Your marks follow you between the phone and the laptop, and I can see them, so a comment doesn't need to say how far you've got.</p>
 </section>
 
@@ -195,9 +199,9 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
       <tr id="need-antenna" data-comment-target><td>XIAO's stick-on Wi-Fi antenna</td><td><span class="tag check">Check</span></td><td class="m">came in the XIAO's bag</td><td>A flat rectangle on a thin lead ending in a tiny round U.FL plug. The C3 has no antenna on the board, so it's needed.</td></tr>
       <tr id="need-resistors" data-comment-target><td>4.7 kΩ resistor × 2</td><td><span class="tag have">Have</span></td><td class="m">bulk kit</td><td>From the blue metal-film kit: bands yellow, violet, black, brown, then a gap and brown. Step 1.2 measures them.</td></tr>
       <tr id="need-connector" data-comment-target><td>Makita LXT charger connector</td><td><span class="tag buy">Buy</span></td><td class="m">about $3–6</td><td>Search "BL1830 charger connector terminal for Makita" (AliExpress) or "Makita charger terminal replacement" (Amazon, about $8–12). It's the plastic block with a row of sprung contacts that mates with the battery's terminal block, with solder tails on the back. Buy two; they're cheap and slow to ship.</td></tr>
-      <tr id="need-spade" data-comment-target><td>Male spade terminal (tab)</td><td><span class="tag check">Check</span></td><td class="m">about $5 a pack</td><td>A 6.3 mm (¼") male quick-disconnect tab, the kind that crimps or solders onto a wire. Step 2.1 tells you whether it sits snugly in the battery's minus slot; a slight bend makes a loose one grip.</td></tr>
+      <tr id="need-spade" data-comment-target><td>Male spade terminal (tab)</td><td><span class="tag have">Have</span></td><td class="m">TICONN kit</td><td>A <b>red male</b> from the TICONN nylon kit (22–18 AWG; the tab is the standard 6.3 mm). Not the AIRIC reds: those are all female. Step 2.1 test-fits it in the battery's minus slot.</td></tr>
       <tr id="need-wire" data-comment-target><td>Hookup wire, 26 AWG stranded</td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 10 cm each of <span class="sw b"></span>blue, <span class="sw y"></span>yellow and <span class="sw k"></span>black; step 4.1 sets the final lengths. Silicone-insulated folds best in a small case. 24–28 AWG is fine.</td></tr>
-      <tr id="need-heatshrink" data-comment-target><td>Heat-shrink, 2, 3 and 5 mm</td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 1 cm each: four of 2 mm for the resistor legs, two of 3 mm for the connector tails, one of 5 mm for the spade's crimp.</td></tr>
+      <tr id="need-heatshrink" data-comment-target><td>Heat-shrink, 2 and 3 mm</td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 1 cm each: four of 2 mm for the resistor legs, two of 3 mm for the connector tails. The spade's own nylon sleeve insulates its crimp.</td></tr>
       <tr id="need-usb" data-comment-target><td>USB-C data cable</td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Laptop for building. In use, any USB charger or power bank powers it.</td></tr>
       <tr id="need-battery" data-comment-target><td>A charged Makita 18V pack</td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Any BL18xx. Use a healthy, unlocked one for the first test so a failure can only be the wiring.</td></tr>
       <tr id="need-case" data-comment-target><td>Printed case</td><td><span class="tag check">Print</span></td><td class="m">MakerWorld 2087559</td><td>"Makita 18V Battery Unlock Device (OBI)". Designed around the same charger connector. Printed in step 1.4.</td></tr>
@@ -380,7 +384,7 @@ ALL TESTS PASS</pre>
         <li>Meter on DC volts. Push the black probe tip into one big slot until it touches the metal inside, and the red tip into the other.</li>
         <li>Read the sign. <b>Positive</b> (about +18 to +21 V): the slot with the black probe is minus. <b>Negative</b>: the other slot is minus.</li>
         <li>Mark the minus slot on the battery's plastic with the marker: a "−" beside it.</li>
-        <li>Push the spade into the minus slot to test it, then pull it out. It should go in with light pressure and stay put when the battery is turned over.</li>
+        <li>Test-fit a red male spade from the TICONN kit (no wire on it yet) in the minus slot, pushed in until its nylon collar stops it. It should go in with light pressure and stay put when the battery is turned over. With the meter still on DC volts, push the black probe tip into the spade's open back end (where a wire would go) so it touches the metal barrel, and the red probe into the other slot: the same +18 to +21 V means the tab reaches the contact.</li>
       </ol>
       <p class="done-when">the minus slot is marked and the spade grips in it.</p>
     </div></li>
@@ -652,17 +656,18 @@ T2 PASS</pre>
       <h4>Put sleeves on the wires first</h4>
       <ol>
         <li>Slide a 1 cm piece of 3 mm heat-shrink onto the blue wire and another onto the yellow wire, pushed well back from the free ends. They cover the connector joints in step 5.3.</li>
-        <li>Slide the 1 cm piece of 5 mm heat-shrink onto the black wire, also well back. It covers the spade's crimp in step 5.2.</li>
       </ol>
-      <p class="done-when">three sleeves are on the wires, away from the ends.</p>
+      <p class="done-when">two sleeves are on the wires, away from the ends.</p>
     </div></li>
     <li id="s52" data-comment-target><div class="no"><span>5.2</span><input type="checkbox" id="chk-s52" data-step="s52" aria-label="Step 5.2 done"></div><div class="body">
       <h4>Put the spade on the black wire</h4>
       <ol>
-        <li>Crimp the spade onto the black wire's free end. If you have no crimper, squeeze the tabs round the bare wire with pliers and add a little solder.</li>
-        <li>Slide the 5 mm sleeve from step 5.1 down over the crimp, leaving the flat tab bare, and shrink it.</li>
+        <li>Strip 8 mm from the black wire's free end. 26 AWG is thinner than the red terminal's 22–18 AWG range, so fold the bare strands back on themselves to double them, then twist.</li>
+        <li>Push the doubled strands into the red male spade's barrel until the insulation meets the barrel.</li>
+        <li>Crimp it through the nylon on the crimper's red (22–18 AWG) insulated-terminal jaw. With no crimper, tin the doubled strands with solder first, then squeeze the barrel hard through the nylon with pliers, twice.</li>
+        <li>Tug test. If it pulls out, cut it off and redo it with a touch of solder on the doubled strands before crimping.</li>
       </ol>
-      <p class="done-when">a firm tug doesn't pull the wire out of the spade.</p>
+      <p class="done-when">a firm tug doesn't pull the wire out of the spade, and the tab still enters the minus slot far enough to touch the metal (step 2.1).</p>
     </div></li>
     <li id="s53" data-comment-target><div class="no"><span>5.3</span><input type="checkbox" id="chk-s53" data-step="s53" aria-label="Step 5.3 done"></div><div class="body">
       <h4>Solder blue to contact 2 and yellow to contact 6</h4>
