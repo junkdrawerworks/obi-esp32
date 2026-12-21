@@ -191,11 +191,12 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   <p class="eyebrow">Where it stands</p>
   <h2>Firmware compiles and its decoding matches the official tool. Nothing has touched a battery yet.</h2>
   <p class="lead">Cellmate and the three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (the main sketch also for a C3 Super Mini). The battery decoder passes 21 PC checks and the Packrat send plan 30; two of the decoder checks compare it with the official OBI-1 decoder on 20,000 random battery responses each. The phone page runs in demo mode in a browser with no errors.</p>
-  <p><b>Not verified yet:</b> nothing has run on real hardware. The one-wire timing is copied unchanged from the upstream firmware, which is proven on real packs, but the Wi-Fi-safe version of it, the hotspot and the history are new. The yellow block's contact numbering comes from two independent write-ups that agree (contact 2 data, contact 6 enable, counted from the minus end); test T3 in Part 5 catches swapped wires. I couldn't open the MakerWorld case files from here, so the XIAO's fit in that case, and whether anything stops it sliding back when USB-C goes in, are unconfirmed until steps 4.1 and 8.1. The OTOTEC ribbon's order is unknown, so step 4.3 finds the two wires with the meter.</p>
+  <p><b>Not verified yet:</b> nothing has run on real hardware. The one-wire timing is copied unchanged from the upstream firmware, which is proven on real packs, but the Wi-Fi-safe version of it, the hotspot and the history are new. The yellow block's contact numbering comes from two independent write-ups that agree (contact 2 data, contact 6 enable, counted from the minus end); test T3 in Part 5 catches swapped wires. The case is a remix of the MakerWorld OBI case, whose hood and spade slot you've already test-fitted on a pack. In CAD the XIAO, its cradle, the lid post and a USB-C plug clear each other and the housing, and a 0.35 mm push on the board meets the backstop. The XIAO's board thickness and how far its USB-C socket sticks out are taken as 1.0 mm each until you measure them; step 8.1 is the real push test. The OTOTEC ribbon's order is unknown, so step 4.3 finds the two wires with the meter.</p>
   <div class="note">
     <p class="eyebrow">Updating from the 28 Oct guide</p>
-    <p><b>New connector.</b> The guide now uses the OTOTEC pre-wired adapter: its ribbon replaces the blue and yellow wires, and nothing is soldered at the yellow block. Re-read Parts 1 to 5 and step 8.1, and checkpoints 3, 7, 8 and 13. The ground spade must be a male with a <b>bare tab</b>: the TICONN nylon males have the tab inside a shroud, so step 2.1 now says how to cut it off, or use a vinyl-insulated or uninsulated male instead. Step 5.1 now insulates the four spare ribbon wires and tapes the leads to the board so a tug can't lift a pad; step 5.3 is a trial seat on the pack. Steps 4.4 and 4.5 now trim the resistor legs before sleeving them. Once cased, the case holds the spade, so it can only enter the minus slot (step 8.1).</p>
-    <p><b>Current build rules.</b> The parts list and the print list have tick boxes with counts, for filling the project box. Each assembly step starts with a "You need" line. Step 4.1 checks whether the XIAO can slide back in the case when USB-C goes in; if it can, you send me three measurements and I send a cradle with a solid backstop (step 8.1).</p>
+    <p><b>New connector.</b> The guide now uses the OTOTEC pre-wired adapter: its ribbon replaces the blue and yellow wires, and nothing is soldered at the yellow block. Re-read Parts 1 to 5 and step 8.1, and checkpoints 3, 7, 8 and 13. The ground spade must be a male with a <b>bare tab</b>: the TICONN nylon males have the tab inside a shroud, so step 2.1 now says how to cut it off, or use a vinyl-insulated or uninsulated male instead. Step 5.1 now insulates the four spare ribbon wires and tapes the leads to the board so a tug can't lift a pad; step 5.3 is a trial seat on the pack. Steps 4.4 and 4.5 now trim the resistor legs before sleeving them. </p>
+    <p><b>New case.</b> The MakerWorld case was drawn for an Arduino Nano, and its wire slot won't pass the ribbon's plug. The guide now prints a remix for the XIAO from <code>hardware\</code> (step 1.4): taller walls so the spade clears the lid, a XIAO cradle with a backstop, and a lid post. The plug comes off in step 4.1, and the block lives in the case's hood from then on, so Part 5 seats the whole case on the pack. Re-read steps 1.4, 4.1, 4.3, 5.2 to 5.5 and Part 8.</p>
+    <p><b>Current build rules.</b> The parts list and the print list have tick boxes with counts, for filling the project box. Each assembly step starts with a "You need" line. The case's cradle holds the XIAO with a solid backstop, so plugging in USB-C can't push it back (step 8.1 tests it).</p>
     <p><b>Re-download the zip.</b> T2 and T3 now name the ribbon wires in their fail messages. The main Cellmate firmware hasn't changed. Your Part 0 marks carry over.</p>
     <p><b>Firmware v2.1.</b> Cellmate now also sends each good read to Packrat's history when it's on your home Wi-Fi and the ledger is set up (step 6.4). Without that it behaves exactly as v2.0. It fills 94% of the XIAO's app space, up from 84%. If you set up Packrat first, its step 2.1 (upload v2.1) is already covered by step 6.1 here.</p>
   </div>
@@ -218,7 +219,7 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
       <tr id="need-usb" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-usb" data-step="pt-usb" aria-label="In the project box: USB-C data cable"><span>USB-C data cable</span></label></td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Laptop for building. In use, any USB charger or power bank powers it.</td></tr>
       <tr id="need-battery" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-battery" data-step="pt-battery" aria-label="In the project box: A charged Makita 18V pack"><span>A charged Makita 18V pack</span></label></td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Any BL18xx. Use a healthy, unlocked one for the first test so a failure can only be the wiring.</td></tr>
       <tr id="need-tape" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-tape" data-step="pt-tape" aria-label="In the project box: Kapton or electrical tape, sewing pin, rubber band"><span>Kapton or electrical tape, a sewing pin, a rubber band</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>Tape anchors the leads (step 5.1). The pin goes on a meter probe to touch one contact at a time (step 4.3). The rubber band holds the block on the pack for T3 (step 5.5).</td></tr>
-      <tr id="need-case" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-case" data-step="pt-case" aria-label="In the project box: Printed case"><span>Printed case</span></label></td><td><span class="tag check">Print</span></td><td class="m">MakerWorld 2087559</td><td>"Makita 18V Battery Unlock Device (OBI)". Designed around the same yellow block. Printed in step 1.4. Whatever screws its MakerWorld page lists for the lid: check you have them, with the count.</td></tr>
+      <tr id="need-case" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-case" data-step="pt-case" aria-label="In the project box: Printed case, cradle and lid"><span>Printed case: housing, cradle and lid</span></label></td><td><span class="tag check">Print</span></td><td class="m"><code>hardware\</code> in the zip</td><td>A remix of MakerWorld 2087559 (the OBI Arduino Nano case) for the XIAO: the same hood for the yellow block and the same spade slot, walls 7 mm taller so the spade's barrel clears the lid, a cradle that holds the XIAO with a solid stop behind it, and a post on the lid that holds the cradle down. The lid is a press fit: no screws. Printed in step 1.4.</td></tr>
     </tbody>
   </table></div>
   <p class="tick-count" data-tick-count="pt" data-label="parts in the project box">0 of 11 parts in the project box</p>
@@ -252,9 +253,8 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   </div>
   <div class="note">
     <p class="eyebrow">Putting it on and taking it off a pack</p>
-    <p><b>On the bench (Parts 5 to 7):</b> spade into the minus slot, then the yellow block onto the battery's terminal block, then USB. <b>Off:</b> USB, then the yellow block, then the spade.</p>
-    <p><b>Once cased (Part 8 on):</b> the case holds the spade and the block side by side, so they go on together: case onto the pack, then USB. <b>Off:</b> USB, then the case.</p>
-    <p>Both slide in from the open end of their slots, the way a tool's terminals slide onto the pack. Solder and check continuity only with it off the battery and unplugged.</p>
+    <p><b>On:</b> from Part 5 the case holds the spade and the yellow block side by side, so they go on together: case onto the pack, then USB. <b>Off:</b> USB, then the case.</p>
+    <p>The block and spade slide in from the open end of their slots, the way a tool's terminals slide onto the pack. Solder and check continuity only with it off the battery and unplugged.</p>
   </div>
 </section>
 
@@ -358,22 +358,25 @@ ALL TESTS PASS
     </div></li>
     <li id="s14" data-comment-target><div class="no"><span>1.4</span><input type="checkbox" id="chk-s14" data-step="s14" aria-label="Step 1.4 done"></div><div class="body">
       <h4>Print the case</h4>
-      <p class="you-need"><b>You need:</b> the P1S, PETG or PETG-CF filament.</p>
-<ol>
-        <li>On MakerWorld, open model 2087559, "Makita 18V Battery Unlock Device (OBI)", and open it in Bambu Studio.</li>
-        <li>Print on the <b>P1S</b> with the designer's plate as it loads: leave every part as it lands on the plate, don't rotate anything, and keep the designer's layer height, wall count and supports.</li>
-        <li>Material: PETG (or PETG-CF). A pack can come off a charger warm, and PLA softens sooner.</li>
+      <p class="you-need"><b>You need:</b> the P1S, PETG or PETG-CF filament, the three STLs in <code>hardware\</code>.</p>
+      <ol>
+        <li>Open <code>hardware\cellmate_housing.stl</code>, <code>hardware\cellmate_cradle.stl</code> and <code>hardware\cellmate_lid.stl</code> in Bambu Studio on one plate. Leave each as it lands on the plate; don't rotate anything.</li>
+        <li>Housing: supports on, <b>tree (auto)</b>, everywhere (not build plate only). It prints rim-down, so the floor is a roof over the box and needs the supports inside it.</li>
+        <li>Cradle and lid: no supports.</li>
+        <li>0.2 mm layers, 3 walls, 15% infill, PETG (or PETG-CF). A pack can come off a charger warm, and PLA softens sooner.</li>
+        <li>Pull the tree supports out of the housing with pliers, and check the small spade slot and the wire slot beside the hood are clear.</li>
       </ol>
       <div class="tbl"><table>
         <thead><tr><th>Print</th><th>Material</th><th>Printer and settings</th></tr></thead>
         <tbody>
-          <tr id="print-case" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pr-case" data-step="pr-case" aria-label="Printed: the case plate"><span>Case: the designer's whole plate (MakerWorld 2087559)</span></label></td><td>PETG or PETG-CF</td><td>P1S; the designer's layer height, walls and supports; as it lands on the plate, nothing rotated; one copy</td></tr>
-          <tr id="print-cradle" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pr-cradle" data-step="pr-cradle" aria-label="Printed: the XIAO cradle, or not needed"><span>XIAO cradle, only if step 4.1 calls for one (tick it if not needed)</span></label></td><td>PETG</td><td>P1S; settings come with the STL I send</td></tr>
+          <tr id="print-case" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pr-case" data-step="pr-case" aria-label="Printed: the housing"><span>Housing (<code>cellmate_housing.stl</code>)</span></label></td><td>PETG or PETG-CF</td><td>P1S; 0.2 mm, 3 walls, 15%; tree supports (auto); rim down as it lands; one copy</td></tr>
+          <tr id="print-cradle" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pr-cradle" data-step="pr-cradle" aria-label="Printed: the XIAO cradle"><span>XIAO cradle (<code>cellmate_cradle.stl</code>)</span></label></td><td>PETG</td><td>P1S; 0.2 mm, 3 walls, 15%; no supports; flat side down as it lands; one copy</td></tr>
+          <tr id="print-lid" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pr-lid" data-step="pr-lid" aria-label="Printed: the lid"><span>Lid (<code>cellmate_lid.stl</code>)</span></label></td><td>PETG</td><td>P1S; 0.2 mm, 3 walls, 15%; no supports; lettered face down as it lands; one copy</td></tr>
         </tbody>
       </table></div>
-      <p class="tick-count" data-tick-count="pr" data-label="prints done">0 of 2 prints done</p>
-      <p>The block's pocket walls hold the block against the pack. Printed as designed, those walls are strongest across their layers, which is why the orientation stays as it is.</p>
-      <p class="done-when">all the plate's parts are off the printer and cleaned up.</p>
+      <p class="tick-count" data-tick-count="pr" data-label="prints done">0 of 3 prints done</p>
+      <p>The cradle is the one new part that takes force: a USB-C plug pushes 20 to 40 N into the board, and the cradle's backstop and its long strut to the far wall carry it. Printed flat, every one of those pieces runs along the layers, which is the strong way.</p>
+      <p class="done-when">the three parts are off the printer, supports out of the housing.</p>
     </div></li>
   </ol>
 
@@ -576,28 +579,32 @@ T1 PASS</pre>
 <section id="p4">
   <p class="part">Part 4 · about 45 minutes</p>
   <h2>Wires and resistors on the XIAO</h2>
-  <p class="lead">The XIAO's edge pads are castellated: half-holes cut into the board edge, plated on the top, in the notch and on the underside. Each wire solders into its pad's notch; each resistor leg lies flat on the top of its pad. No headers. First a dry fit in the printed case, so the ribbon and the black wire are cut to the right length.</p>
+  <p class="lead">The XIAO's edge pads are castellated: half-holes cut into the board edge, plated on the top, in the notch and on the underside. Each wire solders into its pad's notch; each resistor leg lies flat on the top of its pad. No headers. First the yellow block goes into the case's hood, where it stays for the rest of the build, and a dry fit gives the ribbon and black-wire lengths.</p>
   <div class="note caution">
     <p class="eyebrow">Before soldering</p>
     <p>Unplug USB, and keep the board well away from the battery. The shield is metal: every resistor leg that crosses it is sleeved. Leave the 5V pad (right side, 1st) and the two battery pads on the underside alone.</p>
   </div>
   <ol class="steps">
     <li id="s41" data-comment-target><div class="no"><span>4.1</span><input type="checkbox" id="chk-s41" data-step="s41" aria-label="Step 4.1 done"></div><div class="body">
-      <h4>Dry-fit the case and measure the leads</h4>
-      <p class="you-need"><b>You need:</b> the printed case parts, the OTOTEC adapter (uncut), the bare XIAO, string or a paper strip, calipers.</p>
+      <h4>Put the block in the case and measure the leads</h4>
+      <p class="you-need"><b>You need:</b> the printed housing and cradle, the OTOTEC adapter, the bare XIAO, flush cutters, string or a paper strip.</p>
+      <p>Directions for the housing: its <b>floor</b> has the hood underneath (the side that sits on the pack) and the open box above. The <b>USB wall</b> is the short wall with the oval opening; the <b>far wall</b> is the other short wall. The <b>slot side</b> is the long wall the hood is against.</p>
       <ol>
-        <li>Press the yellow block into its pocket, open slot facing out, as the MakerWorld photos show.</li>
-        <li>Find where the case holds the ground spade: the slot beside the block's pocket, with the tab sticking out (the photos show a metal tab there).</li>
-        <li>Check the "−" on the block is at the end nearest that spade slot. If it isn't, stop and tell me: the case would map contact 2 to contact 6.</li>
-        <li>Set the bare XIAO where the controller goes, USB socket at the case's cable opening.</li>
-        <li>Note which face of the case sits on the battery. The antenna goes on the opposite face, in Part 8.</li>
-        <li>With string or a paper strip, measure the path from where the ribbon leaves the block to the XIAO's D1/D2 corner (left edge, 2nd and 3rd pads from the USB end). Add 3 cm: that's the ribbon length.</li>
-        <li>Measure from the XIAO's GND pad (right edge, 2nd) to the spade's exit. Add 2 cm: that's the black wire's length.</li>
-        <li>Push the XIAO gently away from the cable opening with a fingertip. Plugging in a USB-C cable pushes much harder than that.</li>
-        <li>Take everything out again.</li>
+        <li>Cut the white plug off the ribbon, right where the wires enter it. That keeps all the ribbon's length; the plug won't fit through the case.</li>
+        <li>From underneath, feed the ribbon's cut end up through the 20 × 4 mm wire slot beside the hood, and press the yellow block into the hood, contacts facing down, <b>"−" end towards the far wall</b>. The small 1 mm slot 6 mm past that end of the hood is the spade slot.</li>
+        <li>Drop the cradle in, flat side down: its square pedestal at the USB-wall end, its long strut along the long wall opposite the slot side, ending at the far wall.</li>
+        <li>Set the bare XIAO on the pedestal, shield up: tilt it, slide its far edge under the cradle's hook, then lower the USB end so the socket faces the oval opening. Its D0 to D6 edge is now next to the slot side, and its 5V/GND/3V3 edge next to the opposite wall.</li>
+        <li>With string or a paper strip, measure from where the ribbon comes up through the wire slot, under the XIAO's slot-side edge, to its D1/D2 corner (2nd and 3rd pads from the USB end). Add 3 cm: that's the ribbon length.</li>
+        <li>Measure from the XIAO's GND pad (opposite edge, 2nd from the USB end), along under that edge to the far end, then across to the spade slot. Add 4 cm for the spade's barrel and the bend at its top: that's the black wire's length.</li>
+        <li>Push the XIAO towards the far wall with a fingertip. It shouldn't move: the backstop is right behind it.</li>
+        <li>Lift the XIAO and the cradle out. Leave the block in the hood with the ribbon through the slot from now on.</li>
       </ol>
-      <p><b>If the XIAO moved</b> even 1 mm, nothing behind it stops it, and every plug-in would shove it back. Measure the space it sits in with calipers and send me three numbers: its length (from the inside of the wall with the cable opening to the next wall behind the board), its width, and its depth to the lid less 2 mm for the wires under the board. I'll send a cradle STL with a solid wall behind the board. Print it before Part 8.</p>
-      <p class="done-when">you have the ribbon and black-wire lengths, and you know whether the XIAO can slide back.</p>
+      <figure class="diagram" id="s41-fig" data-comment-target>
+        <img src="data:image/png;base64,__CASE_PNG__" alt="Plan of the case looking down into the box: USB opening on the left wall, the cradle's pedestal under the XIAO, the backstop and hook behind its far edge, the strut along the long wall to the far wall, the U-shaped wire slot along the slot side with the block's arms in its legs, and the 1 mm spade slot near the far wall. Side cut: the XIAO on the cradle at the height of the USB opening, the lid post pressing on the backstop.">
+        <figcaption>Drawn from the CAD. Left: looking into the box from above. The D0 to D6 edge of the XIAO (D1, D2 marked) is beside the wire slot; GND is on the edge beside the strut. Right: the cut through the USB socket with the lid on.</figcaption>
+      </figure>
+      <p>From here to the end, the case hangs on the ribbon while you work on the XIAO. Rest it beside the board; don't let it pull on the joints.</p>
+      <p class="done-when">the block sits in the hood with its "−" end towards the spade slot, you have the two lengths, and the XIAO didn't move when pushed.</p>
     </div></li>
     <li id="s42" data-comment-target><div class="no"><span>4.2</span><input type="checkbox" id="chk-s42" data-step="s42" aria-label="Step 4.2 done"></div><div class="body">
       <h4>Find the four pads and prove 3V3</h4>
@@ -610,12 +617,12 @@ T1 PASS</pre>
       <p class="done-when">the meter read 3.2–3.4 V, so you have 3V3 and GND, not 5V.</p>
     </div></li>
     <li id="s43" data-comment-target><div class="no"><span>4.3</span><input type="checkbox" id="chk-s43" data-step="s43" aria-label="Step 4.3 done"></div><div class="body">
-      <h4>Cut the ribbon, find wires 2 and 6, solder D1, D2 and GND</h4>
-      <p class="you-need"><b>You need:</b> the XIAO, the OTOTEC adapter, about 10 cm of black wire, soldering iron, solder and flux, helping hands, flush cutters, wire stripper, meter with a sewing pin taped to one probe, marker, magnifier.</p>
+      <h4>Cut the ribbon to length, find wires 2 and 6, solder D1, D2 and GND</h4>
+      <p class="you-need"><b>You need:</b> the XIAO, the housing with the block in its hood (step 4.1), about 12 cm of black wire, soldering iron, solder and flux, helping hands, flush cutters, wire stripper, meter with a sewing pin taped to one probe, marker, magnifier.</p>
       <ol>
-        <li>Cut the ribbon at the length from step 4.1, measured from the yellow block. The white plug end goes in the bin.</li>
+        <li>Cut the ribbon at the length from step 4.1, measured from where it comes up through the wire slot. The offcut goes in the bin.</li>
         <li>Peel the six wires apart for 3 cm at the cut end. Strip 3 mm off each and tin them.</li>
-        <li>Meter on continuity. Tape a sewing pin to one probe so its point can touch a single contact. Push the pin into the block's slot onto <b>contact 2</b> (the second position from the "−" end) and touch the other probe to each stripped end in turn. Exactly one should beep: that's the data wire. Put one marker dot on its insulation.</li>
+        <li>Meter on continuity. Tape a sewing pin to one probe so its point can touch a single contact. Turn the housing over so the block's contacts face you in the hood. Push the pin into the block's slot onto <b>contact 2</b> (the second position from the "−" end) and touch the other probe to each stripped end in turn. Exactly one should beep: that's the data wire. Put one marker dot on its insulation.</li>
         <li>Do the same for <b>contact 6</b> (sixth from the "−" end): two dots on that wire.</li>
         <li><span class="sw b"></span>One-dot wire: turn the board face down. Lay the wire's tinned 3 mm flat on the underside of the <b>D1</b> pad, its tip just reaching the half-hole at the edge and the wire running along the underside towards the end opposite the USB socket. Solder it so the solder fills the half-hole (figure below).</li>
         <li><span class="sw y"></span>Two-dot wire: the same in the <b>D2</b> notch.</li>
@@ -718,7 +725,7 @@ T2 PASS</pre>
 <section id="p5">
   <p class="part">Part 5 · about 40 minutes</p>
   <h2>The spade, a trial seat, and the first battery talk</h2>
-  <p class="lead">Insulate the four spare ribbon wires, put the spade on the black wire, try it on a pack without power, check continuity, then T3 asks the battery for its ROM ID and cell voltages.</p>
+  <p class="lead">Insulate the four spare ribbon wires, put the spade on the black wire and into its slot, sit the XIAO in its cradle, try the case on a pack without power, check continuity, then T3 asks the battery for its ROM ID and cell voltages.</p>
   <div class="note caution">
     <p class="eyebrow">Before you start</p>
     <p>Unplug USB, and keep the battery off the bench until step 5.3.</p>
@@ -737,7 +744,7 @@ T2 PASS</pre>
       <p class="done-when">no bare copper shows on the four spare wires, and a tug on the ribbon or black wire pulls on the tape, not on the joints.</p>
     </div></li>
     <li id="s52" data-comment-target><div class="no"><span>5.2</span><input type="checkbox" id="chk-s52" data-step="s52" aria-label="Step 5.2 done"></div><div class="body">
-      <h4>Put the spade on the black wire</h4>
+      <h4>Put the spade on the black wire and into the case</h4>
       <p class="you-need"><b>You need:</b> the male spade from step 2.1, crimper (or small pliers, soldering iron and solder), wire stripper; for an uninsulated barrel, 2 cm of 5 or 6 mm heat-shrink and a heat gun or lighter.</p>
       <ol>
         <li>Strip 8 mm from the black wire's free end. 26 AWG is thinner than the terminal's 22–18 AWG range, so fold the bare strands back on themselves to double them, then twist.</li>
@@ -745,27 +752,29 @@ T2 PASS</pre>
         <li>Crimp it: a vinyl-insulated barrel on the crimper's red (22–18 AWG) insulated-terminal jaw, a bare barrel on the non-insulated 22–18 jaw. With no crimper, tin the doubled strands with solder first, then squeeze the barrel hard with pliers, twice.</li>
         <li>Bare barrel only: slide the heat-shrink up over the barrel, stopping where the tab starts, and shrink it.</li>
         <li>Tug test. If it pulls out, cut it off and redo it with a touch of solder on the doubled strands before crimping.</li>
+        <li>From inside the box, push the spade's tab down through the 1 mm spade slot until its barrel stops on the floor. The tab sticks out under the case beside the hood, the barrel and wire stand inside.</li>
       </ol>
-      <p class="done-when">a firm tug doesn't pull the wire out of the spade, and the tab still enters the minus slot far enough to touch the metal (step 2.1).</p>
+      <p class="done-when">a firm tug doesn't pull the wire out of the spade, and the spade sits firmly in its slot with the tab pointing straight down.</p>
     </div></li>
     <li id="s53" data-comment-target><div class="no"><span>5.3</span><input type="checkbox" id="chk-s53" data-step="s53" aria-label="Step 5.3 done"></div><div class="body">
-      <h4>Trial seat on a pack, no power</h4>
-      <p class="you-need"><b>You need:</b> a charged pack, the wired Cellmate, USB unplugged.</p>
+      <h4>Cradle in, trial seat on a pack, no power</h4>
+      <p class="you-need"><b>You need:</b> a charged pack, the wired Cellmate in its housing, the cradle, USB unplugged.</p>
       <ol>
-        <li>Push the spade into the marked minus slot.</li>
-        <li>Press the yellow block onto the battery's terminal block, "−" end towards the minus slot.</li>
-        <li>Rest the XIAO on the bench beside the pack, never hanging from its leads. Look at the D1, D2 and GND joints: no lead should pull on them.</li>
-        <li>Take it off: the block, then the spade.</li>
+        <li>Put the cradle in as in step 4.1, then the XIAO on it: far edge under the hook, socket facing the oval opening.</li>
+        <li>Lay the ribbon and the black wire so they come up from under the board's far end; neither may cross over the shield.</li>
+        <li>Seat the case on the pack: the block onto the battery's terminal block and the spade's tab into the marked minus slot together, sliding in from the open end of the slots the way you seated the block in step 2.2.</li>
+        <li>Look at the D1, D2 and GND joints: no lead should pull on them.</li>
+        <li>Take the case off the pack.</li>
       </ol>
-      <p>If the ribbon is tight, rest the XIAO closer to the block. A lead that tugs at a castellated joint will lift the pad.</p>
-      <p class="done-when">the block sits flat on the pack and both leads have slack.</p>
+      <p>If the spade lines up with the other slot, the block is the wrong way round in the hood: take the XIAO out and turn the block so its "−" end is at the far wall (step 4.1). The case only fits one way on the pack, so the spade can only reach the slot the block's "−" end faces.</p>
+      <p class="done-when">the case sits down flat on the pack, the spade is in the minus slot, and both leads have slack.</p>
     </div></li>
     <li id="s54" data-comment-target><div class="no"><span>5.4</span><input type="checkbox" id="chk-s54" data-step="s54" aria-label="Step 5.4 done"></div><div class="body">
       <h4>Continuity check</h4>
-      <p class="you-need"><b>You need:</b> the meter, Cellmate off the battery, USB unplugged.</p>
+      <p class="you-need"><b>You need:</b> the meter with the sewing pin, Cellmate off the battery, USB unplugged.</p>
       <ol>
         <li>Off the battery, USB unplugged. Meter on continuity (the beep setting).</li>
-        <li>Probe each pair in the checkpoint below. Push the probe into the yellow block's slot onto each contact, counting from the "−" end.</li>
+        <li>Lift the XIAO off the cradle far enough to reach its pads. Probe each pair in the checkpoint below: the pin into the block's slot under the case onto each contact, counting from the "−" end; the spade at its tab under the case.</li>
       </ol>
       <p class="done-when">every row matches checkpoint 7.</p>
     </div></li>
@@ -812,9 +821,8 @@ T2 PASS</pre>
       <p class="you-need"><b>You need:</b> a charged, unlocked pack, the meter, the USB cable, the laptop, a rubber band.</p>
       <ol>
         <li>Re-check the marked minus slot with the meter (step 2.1): black probe in it, red in the other, reading positive. This is the one mistake that kills the XIAO.</li>
-        <li>Push the spade into the minus slot.</li>
-        <li>Press the yellow block onto the battery's terminal block, "−" end towards the minus slot, and hold it there by hand (or with a rubber band round the pack).</li>
-        <li>Plug in USB. Upload <code>firmware\hw_tests\T3_battery_link</code> (board XIAO_ESP32C3).</li>
+        <li>XIAO back on its cradle. Seat the case on the pack as in step 5.3, and hold it there by hand (or with a rubber band over the case and round the pack).</li>
+        <li>Plug USB in through the oval opening. Upload <code>firmware\hw_tests\T3_battery_link</code> (board XIAO_ESP32C3).</li>
         <li>Serial monitor 115200; press <kbd>R</kbd>. To run it again, press <kbd>R</kbd> again.</li>
       </ol>
       <p class="done-when">the monitor shows <code>T3 PASS</code>.</p>
@@ -1106,29 +1114,26 @@ Type help for commands.</pre>
 <section id="p8">
   <p class="part">Part 8 · about 30 minutes</p>
   <h2>Into the case</h2>
-  <p class="lead">The MakerWorld OBI enclosure was drawn around this yellow block. The XIAO (21 × 17.8 mm) is about the size of the ESP32-C3 Super Mini its author fitted with a small wedge, so it should sit in the same space. I couldn't open the files from here, so step 8.1 is a fit check before anything is closed.</p>
+  <p class="lead">Everything has been in the case since Part 5 except the antenna and the lid. This Part checks the USB push with the board in its final place, runs the whole system with the lid off, then closes it.</p>
   <ol class="steps">
     <li id="s81" data-comment-target><div class="no"><span>8.1</span><input type="checkbox" id="chk-s81" data-step="s81" aria-label="Step 8.1 done"></div><div class="body">
-      <h4>Fit everything and test the USB push, nothing fixed yet</h4>
-      <p class="you-need"><b>You need:</b> the printed case, the cradle STL print if step 4.1 called for one, the USB cable.</p>
+      <h4>Test the USB push, lid off</h4>
+      <p class="you-need"><b>You need:</b> Cellmate in its housing with the XIAO on its cradle, the USB cable.</p>
       <ol>
-        <li>Take Cellmate off the battery (USB first, then the block, then the spade).</li>
-        <li>Press the yellow block into its pocket, open slot facing out.</li>
-        <li>Seat the spade in the case's spade slot from step 4.1, tab sticking out beside the block.</li>
-        <li>Set the XIAO in its place (in the cradle, if you have one), USB socket at the cable opening. Fold the leads into the space between, none crossing the back of the block.</li>
-        <li>Wiggle the spade's tab. It must not move: the case holds it so it can only ever enter the minus slot.</li>
+        <li>Take Cellmate off the battery: USB first, then the case.</li>
+        <li>Check the XIAO's far edge is under the cradle's hook and the socket faces the oval opening.</li>
+        <li>Wiggle the spade's tab under the case. It must not move: the case holds it so it can only ever enter the minus slot.</li>
         <li>Plug the USB cable in and pull it out three times, firmly, watching the board.</li>
-        <li>Close the lid without forcing it.</li>
       </ol>
-      <p><b>If the board moves when you plug in</b> and you haven't had a cradle yet, measure the three numbers from step 4.1 and send them to me; I'll send the cradle STL, with a solid wall behind the board. If the USB socket doesn't line up with the opening, measure how far off it is and send that too. If the spade's tab moves, say so: the cradle can capture it as well.</p>
-      <p class="done-when">the spade and block are held firm, three plug-ins don't move the board, the lid closes, and the cable plugs in cleanly.</p>
+      <p><b>If the board moves</b> when you plug in, or the plug won't go fully home, measure with calipers how far the board slid, or how far the plug's metal shell still shows outside the case, and send me the number; I'll send a new cradle.</p>
+      <p class="done-when">the spade and block are held firm, three plug-ins don't move the board, and the plug goes fully home each time.</p>
     </div></li>
     <li id="s82" data-comment-target><div class="no"><span>8.2</span><input type="checkbox" id="chk-s82" data-step="s82" aria-label="Step 8.2 done"></div><div class="body">
       <h4>Whole-system check, case open</h4>
       <p class="you-need"><b>You need:</b> a charged pack, the USB cable, the laptop, your phone.</p>
 <ol>
-        <li>Lid off, everything in its final place, nothing glued. Lay the antenna loosely on the face that will be away from the battery (step 4.1).</li>
-        <li>Seat it on a pack (spade, yellow block, then USB) and go down checkpoint 13's list.</li>
+        <li>Lid off, everything in its final place, nothing glued. Lay the antenna loosely on top of the box, over the far end, away from the XIAO's shield.</li>
+        <li>Seat it on a pack (case, then USB) and go down checkpoint 13's list.</li>
       </ol>
       <p class="done-when">every line of checkpoint 13 is true.</p>
     </div></li>
@@ -1154,7 +1159,7 @@ Type help for commands.</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp13-weak-signal" data-comment-target><td>Signal −75 dBm or weaker</td><td>The antenna is folded against the board or near the pack. Lay it flat on the face away from the battery, as far from the XIAO's shield as its lead allows.</td></tr>
+            <tr id="cp13-weak-signal" data-comment-target><td>Signal −75 dBm or weaker</td><td>The antenna is folded against the board or near the pack. Lay it flat on top of the box, over the far end, as far from the XIAO's shield as its lead allows.</td></tr>
             <tr id="cp13-reads-flaky" data-comment-target><td>Reads fail only once things are folded in</td><td>A lead is pulling the yellow block off the battery, or the spade is lifting. Take it off the battery and unplug USB, re-route so the wires don't tug, and repeat checkpoint 7.</td></tr>
           </tbody>
         </table></div>
@@ -1166,15 +1171,15 @@ Type help for commands.</pre>
   <ol class="steps">
     <li id="s83" data-comment-target><div class="no"><span>8.3</span><input type="checkbox" id="chk-s83" data-step="s83" aria-label="Step 8.3 done"></div><div class="body">
       <h4>Close it up</h4>
-      <p class="you-need"><b>You need:</b> everything from step 8.1, the lid's fasteners as the design prints them.</p>
+      <p class="you-need"><b>You need:</b> Cellmate in its housing, the printed lid.</p>
       <ol>
         <li>Off the battery, USB unplugged.</li>
-        <li>Peel the antenna's backing and press it flat on the inside of the face away from the battery.</li>
-        <li>Seat the yellow block in its pocket first, then the XIAO (in its cradle, if you needed one), so the board isn't pushed past the block.</li>
-        <li>Fold the leads so none crosses the back of the block, with the spade seated in its slot.</li>
-        <li>Close the lid the way the design closes (snap or screws, as printed).</li>
+        <li>Peel the antenna's backing and press it flat on the underside of the lid, over the far-wall half, lettering side away from you.</li>
+        <li>Fold the leads so none crosses over the shield or the hook, and the black wire bends over at the spade's barrel top, not across the slot side.</li>
+        <li>Press the lid on, its post over the cradle's backstop and its lip gap over the wire slot side. Turned the other way, its post would land on the XIAO. It goes on with light pressure; if it springs back, something is under the post: lift it and refold the leads.</li>
       </ol>
-      <p class="done-when">closed, with the USB cable plugging in cleanly.</p>
+      <p>The lid's post presses on the cradle's backstop, so the cradle and the board can't lift. Lift the lid off by its edge with a fingernail.</p>
+      <p class="done-when">the lid sits flat on the rim, and the USB cable plugs in cleanly.</p>
     </div></li>
   </ol>
 

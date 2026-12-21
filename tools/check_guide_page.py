@@ -90,7 +90,7 @@ with sync_playwright() as p:
     if pg.text_content("[data-tick-count='pt']") != "2 of 11 parts in the project box": errors.append("parts count didn't follow ticks")
     if "done" not in (pg.get_attribute("#need-xiao", "class") or ""): errors.append("ticked part row didn't fade")
     pg.check("#chk-pr-case")
-    if pg.text_content("[data-tick-count='pr']") != "1 of 2 prints done": errors.append("print count didn't follow ticks")
+    if pg.text_content("[data-tick-count='pr']") != "1 of 3 prints done": errors.append("print count didn't follow ticks")
     ctx.close()
 
     # mocked runtime: stored marks load, two quick clicks make one write, Comment opens the composer

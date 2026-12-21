@@ -10,3 +10,6 @@ python3 tools/build_guide.py
 python3 tools/check_consistency.py
 python3 tools/check_guide_page.py
 echo "VERIFY ALL OK"
+
+# case: rebuild the STLs and run the CAD clearance checks (needs: pip install trimesh manifold3d shapely)
+python3 hardware/make_case.py

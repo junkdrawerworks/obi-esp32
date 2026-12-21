@@ -136,6 +136,10 @@ for i in range(1, len(cp_ids) + 1):
     if f'href="#cp{i}"' not in guide: errors.append(f"rail lamp missing for checkpoint {i}")
 if f"0 of {len(cp_ids)} checkpoints" not in guide: errors.append("rail count text is wrong")
 
+# case files named in the guide exist
+for m in re.finditer(r'<code>hardware\\([^<]+)</code>', guide):
+    if not (ROOT / "hardware" / m.group(1)).exists():
+        errors.append(f"hardware file in guide doesn't exist: {m.group(1)}")
 # tick lists: each counter's starting text matches the number of boxes it counts
 for m in re.finditer(r'data-tick-count="(\w+)" data-label="([^"]+)">(\d+) of (\d+) ', guide):
     n = len(re.findall(r'data-step="%s-' % m.group(1), guide))

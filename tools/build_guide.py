@@ -15,5 +15,6 @@ def fill(m):
     return f'<pre data-size="{name}">{sizes[name]}</pre>'
 out = re.sub(r'<pre data-size="([^"]+)">[^<]*</pre>', fill, src)
 out = out.replace("__WIRING_PNG__", png)
+out = out.replace("__CASE_PNG__", base64.b64encode((root / "docs/case_layout.png").read_bytes()).decode())
 (root / "guide/build-guide.html").write_text(out, encoding="utf-8")
 print("guide/build-guide.html:", len(out) // 1024, "KB")
