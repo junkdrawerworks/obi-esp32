@@ -150,7 +150,7 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
 
 <div class="wrap">
 <header class="top">
-  <p class="eyebrow">Build guide · firmware v2.0.0 · 21 Dec 2026 · Seeed XIAO ESP32-C3</p>
+  <p class="eyebrow">Build guide · firmware v2.1.0 · 21 Dec 2026 · Seeed XIAO ESP32-C3</p>
   <h1>Cellmate</h1>
   <p class="dek">A little box that clips onto a Makita 18V LXT battery and reads it out to your phone: cell voltages, charge count, lock state and temperatures, with a remembered history of every pack you own. It starts from the obi-esp32 project, fixes its decoding, and adds a setup hotspot, a battery history and a guarded Clear errors. Fourteen checkpoints from a downloaded zip to a closed case.</p>
   <dl class="specs">
@@ -190,14 +190,14 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
 <section id="status">
   <p class="eyebrow">Where it stands</p>
   <h2>Firmware compiles and its decoding matches the official tool. Nothing has touched a battery yet.</h2>
-  <p class="lead">Cellmate and the three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (the main sketch also for a C3 Super Mini). The battery decoder passes 21 PC checks, two of which compare it with the official OBI-1 decoder on 20,000 random battery responses each. The phone page runs in demo mode in a browser with no errors.</p>
+  <p class="lead">Cellmate and the three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (the main sketch also for a C3 Super Mini). The battery decoder passes 21 PC checks and the Packrat send plan 30; two of the decoder checks compare it with the official OBI-1 decoder on 20,000 random battery responses each. The phone page runs in demo mode in a browser with no errors.</p>
   <p><b>Not verified yet:</b> nothing has run on real hardware. The one-wire timing is copied unchanged from the upstream firmware, which is proven on real packs, but the Wi-Fi-safe version of it, the hotspot and the history are new. The yellow block's contact numbering comes from two independent write-ups that agree (contact 2 data, contact 6 enable, counted from the minus end); test T3 in Part 5 catches swapped wires. I couldn't open the MakerWorld case files from here, so the XIAO's fit in that case, and whether anything stops it sliding back when USB-C goes in, are unconfirmed until steps 4.1 and 8.1. The OTOTEC ribbon's order is unknown, so step 4.3 finds the two wires with the meter.</p>
   <div class="note">
     <p class="eyebrow">Updating from the 28 Oct guide</p>
     <p><b>New connector.</b> The guide now uses the OTOTEC pre-wired adapter: its ribbon replaces the blue and yellow wires, and nothing is soldered at the yellow block. Re-read Parts 1 to 5 and step 8.1, and checkpoints 3, 7, 8 and 13. Step 5.1 now insulates the four spare ribbon wires and tapes the leads to the board so a tug can't lift a pad; step 5.3 is a trial seat on the pack. Steps 4.4 and 4.5 now trim the resistor legs before sleeving them. Once cased, the case holds the spade, so it can only enter the minus slot (step 8.1).</p>
     <p><b>Current build rules.</b> The parts list and the print list have tick boxes with counts, for filling the project box. Each assembly step starts with a "You need" line. Step 4.1 checks whether the XIAO can slide back in the case when USB-C goes in; if it can, you send me three measurements and I send a cradle with a solid backstop (step 8.1).</p>
     <p><b>Re-download the zip.</b> T2 and T3 now name the ribbon wires in their fail messages. The main Cellmate firmware hasn't changed. Your Part 0 marks carry over.</p>
-    <p><b>Packrat.</b> Firmware v2.1, which also posts each read to the Packrat ledger, lives in the NFC Tags package and isn't in this zip yet. This guide installs v2.0. Once v2.1 is merged into this branch, Part 6 and its checkpoints will be updated to match.</p>
+    <p><b>Firmware v2.1.</b> Cellmate now also sends each good read to Packrat's history when it's on your home Wi-Fi and the ledger is set up (step 6.4). Without that it behaves exactly as v2.0. It fills 94% of the XIAO's app space, up from 84%. If you set up Packrat first, its step 2.1 (upload v2.1) is already covered by step 6.1 here.</p>
   </div>
   <p>Tick each step as you finish it and mark each checkpoint Pass or Fail. A failed checkpoint opens its own fix list. Your marks follow you between the phone and the laptop, and I can see them, so a comment doesn't need to say how far you've got.</p>
 </section>
@@ -273,13 +273,13 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
       <p class="done-when">a BL1850B card with five cell bars and a three-row history table shows.</p>
     </div></li>
     <li id="s02" data-comment-target><div class="no"><span>0.2</span><input type="checkbox" id="chk-s02" data-step="s02" aria-label="Step 0.2 done"></div><div class="body">
-      <h4>Run the decoder tests</h4>
+      <h4>Run the PC tests</h4>
       <ol>
         <li>In File Explorer, open the <code>cellmate</code> folder, click the address bar, type <code>wsl</code> and press Enter. An Ubuntu window opens in that folder, with a prompt ending in <code>$</code>.</li>
         <li>Type <code>bash firmware/tests/run_tests.sh</code> and press Enter. It compiles and runs in about five seconds.</li>
       </ol>
-      <p>These check that the firmware reads charge count, lock state, status, capacity, date and cell voltages from the same bytes as the official OBI-1 tool. They're the fix for the original project's two-byte offset.</p>
-      <p class="done-when">the last line reads <code>ALL TESTS PASS</code>.</p>
+      <p>These check that the firmware reads charge count, lock state, status, capacity, date and cell voltages from the same bytes as the official OBI-1 tool. They're the fix for the original project's two-byte offset. A second set checks when a reading goes to Packrat (v2.1).</p>
+      <p class="done-when">it prints <code>ALL TESTS PASS</code>, and the last line reads <code>30 passed, 0 failed</code>.</p>
     </div></li>
   </ol>
 
@@ -291,13 +291,14 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
           <p class="cp-lbl">Pass when</p>
           <ul>
             <li>The demo card shows <code>BL1850B</code>, a green <code>OK</code> badge and <code>UNLOCKED</code>.</li>
-            <li>The tests end with <code>21 checks passed, 0 failed</code> and <code>ALL TESTS PASS</code>.</li>
+            <li>The tests end with <code>21 checks passed, 0 failed</code>, <code>ALL TESTS PASS</code> and <code>30 passed, 0 failed</code>.</li>
           </ul>
         </div>
         <figure class="shot" id="cp1-fig" data-comment-target>
           <pre data-out data-src="tests">21 checks passed, 0 failed
-ALL TESTS PASS</pre>
-          <figcaption>The last two lines of the test run.</figcaption>
+ALL TESTS PASS
+30 passed, 0 failed</pre>
+          <figcaption>The last three lines of the test run.</figcaption>
         </figure>
       </div>
       <div class="cp-actions"><button type="button" class="b-pass" id="cp1-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp1-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp1" hidden>Comment</button></div>
@@ -483,7 +484,7 @@ ALL TESTS PASS</pre>
     <li id="s32" data-comment-target><div class="no"><span>3.2</span><input type="checkbox" id="chk-s32" data-step="s32" aria-label="Step 3.2 done"></div><div class="body">
       <h4>Compile Cellmate</h4>
       <p>Open <code>firmware\cellmate\cellmate.ino</code>. Board <b>XIAO_ESP32C3</b>. Click Verify.</p>
-      <p>The sketch folder holds seven files: <code>cellmate.ino</code>, <code>config.h</code>, <code>lxt_decode.h</code>, <code>makita_bus.h</code>, <code>battery.h</code>, <code>fleet.h</code> and <code>web_page.h</code>. The IDE opens them as tabs.</p>
+      <p>The sketch folder holds nine files: <code>cellmate.ino</code>, <code>config.h</code>, <code>lxt_decode.h</code>, <code>makita_bus.h</code>, <code>battery.h</code>, <code>fleet.h</code>, <code>ledger.h</code>, <code>send_plan.h</code> and <code>web_page.h</code>. The IDE opens them as tabs.</p>
       <p class="done-when">the size line in checkpoint 4 appears with no red text.</p>
     </div></li>
   </ol>
@@ -500,7 +501,7 @@ ALL TESTS PASS</pre>
           </ul>
         </div>
         <figure class="shot" id="cp4-fig" data-comment-target>
-          <pre data-size="cellmate">Sketch uses 1110701 bytes (84%) of program storage space. Maximum is 1310720 bytes.</pre>
+          <pre data-size="cellmate">Sketch uses 1237311 bytes (94%) of program storage space. Maximum is 1310720 bytes.</pre>
           <figcaption>Core 3.3.12, XIAO_ESP32C3, default settings.</figcaption>
         </figure>
       </div>
@@ -897,6 +898,15 @@ T3 PASS</pre>
       <p>Phones don't always resolve <code>.local</code> names, which is why the IP is the phone's bookmark. To keep that address fixed, reserve it for Cellmate in your router's DHCP settings.</p>
       <p class="done-when">the Cellmate page loads from your home network and its top right shows your network name and the IP.</p>
     </div></li>
+    <li id="s64" data-comment-target><div class="no"><span>6.4</span><input type="checkbox" id="chk-s64" data-step="s64" aria-label="Step 6.4 done"></div><div class="body">
+      <h4>Find the Packrat card (set it up later)</h4>
+      <ol>
+        <li>Scroll the Cellmate page to the <b>Packrat</b> card. It reads <code>Packrat: not set up</code>.</li>
+        <li>Leave it for now. Packrat's own guide (Part 2) has you paste the ledger web app address and key here and press <b>Save</b>.</li>
+      </ol>
+      <p>Until it's set up, nothing is sent and reads work exactly the same. Once it is, the line under <b>Read battery</b> adds <code>Saved to Packrat.</code> after each read on home Wi-Fi.</p>
+      <p class="done-when">you've seen the card; tick this even if Packrat isn't set up.</p>
+    </div></li>
   </ol>
 
   <div class="cp" id="cp9" data-cp="9" data-comment-target>
@@ -912,12 +922,12 @@ T3 PASS</pre>
           </ul>
         </div>
         <figure class="shot" id="cp9-fig" data-comment-target>
-          <pre data-out data-src="cellmate">Cellmate 2.0.0
+          <pre data-out data-src="cellmate">Cellmate 2.1.0
 Data line idle: HIGH (pull-up OK)
 Wi-Fi: no saved network
 Hotspot: Cellmate-1A2B, password makita18v, open http://192.168.4.1
 Type help for commands.</pre>
-          <pre data-out data-src="cellmate">Cellmate 2.0.0
+          <pre data-out data-src="cellmate">Cellmate 2.1.0
 Data line idle: HIGH (pull-up OK)
 Wi-Fi: joining HomeNet ...
 Wi-Fi: connected, IP 192.168.1.42, http://cellmate.local
@@ -1017,7 +1027,7 @@ Type help for commands.</pre>
         <li>Close the Arduino serial monitor. Only one program can use the COM port.</li>
         <li>In Chrome on the laptop, open <a href="https://openbatteryinformation.github.io/obi.html">openbatteryinformation.github.io/obi.html</a>.</li>
         <li>Battery module: <b>LXT</b>. Interface: <b>Arduino OBI</b>. Leave <b>Reset board on connect</b> unticked.</li>
-        <li>Press <b>Connect</b> and pick the XIAO's COM port. It reports <code>Firmware version: 2.0.0</code>.</li>
+        <li>Press <b>Connect</b> and pick the XIAO's COM port. It reports <code>Firmware version: 2.1.0</code>.</li>
         <li>Press <b>Read battery</b>.</li>
         <li>Compare with your notes from step 7.1.</li>
       </ol>

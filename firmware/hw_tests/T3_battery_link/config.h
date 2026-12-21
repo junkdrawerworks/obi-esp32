@@ -2,9 +2,9 @@
 #pragma once
 
 #define CELLMATE_VERSION_MAJOR 2
-#define CELLMATE_VERSION_MINOR 0
+#define CELLMATE_VERSION_MINOR 1
 #define CELLMATE_VERSION_PATCH 0
-#define CELLMATE_VERSION_STR "2.0.0"
+#define CELLMATE_VERSION_STR "2.1.0"
 
 // ---- Pins ----------------------------------------------------------------------
 // GPIO3 / GPIO4 are D1 / D2 on the XIAO ESP32-C3 and are printed "3" / "4" on an

@@ -42,6 +42,10 @@ Contacts are counted from the end of the yellow terminal block nearest the batte
 
 obi-esp32 used raw 36/37, 30, 29 and 26 for charge count, lock, status and capacity: two bytes past the official offsets. `firmware/tests/test_decode.cpp` transcribes the official formulas in the official indexing and compares on 20,000 random responses; it also confirms the old offsets disagree.
 
+### Packrat ledger (v2.1)
+
+`ledger.h` keeps the newest good read in flash and `loop()` sends it to the Switchboard ledger (a Google Apps Script web app) over HTTPS, so the page's reply never waits on Google. It only sends when Cellmate is on its home network and the ledger address (`https://script.google.com/…`) and key are saved from the page's Packrat card. Each reading is a put under `<rom hex>-<time>`, so a retry rewrites its own row. When to try and retry is `send_plan.h`, which is plain C++ and PC-tested (30 checks). A newer read replaces one still waiting. The cost is app space: 94% of the default partition, against 84% for v2.0; if a later change outgrows it, the fallback is the Minimal SPIFFS partition scheme.
+
 ## Decisions
 
 - **Connector: OTOTEC pre-wired battery adapter** (BL1830, 6-pin, 15 cm ribbon), Dec 2026. Its ribbon replaces the blue and yellow wires of the October design, so nothing is soldered at 2.54 mm tails next to battery contacts. The ribbon order is unknown, so the guide finds the contact 2 and 6 wires with a continuity test (step 4.3) and marks them with one and two dots. The four spare wires are cut, staggered and sealed.

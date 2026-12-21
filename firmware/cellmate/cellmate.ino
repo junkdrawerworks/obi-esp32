@@ -20,6 +20,7 @@
 #include "makita_bus.h"
 #include "battery.h"
 #include "fleet.h"
+#include "ledger.h"
 #include "web_page.h"
 
 WebServer server(80);
@@ -86,6 +87,7 @@ static String readingJson(const Reading &r) {
     kv(o, "verdict", r.liveOk ? lxt::verdictName(r.verdict) : "none");
     kvRaw(o, "clearSafe", (r.liveOk && lxt::clearLooksSafe(r.live)) ? "true" : "false");
   }
+  kv(o, "packrat", ledger::last.c_str());
   kvRaw(o, "tookMs", String(r.tookMs));
   o += "}";
   return o;
@@ -96,7 +98,11 @@ static String readingJson(const Reading &r) {
 // ---------------------------------------------------------------------------
 static void doRead() {
   battery::read(lastRead);
-  if (lastRead.ok) fleet::record(lastRead);
+  if (lastRead.ok) {
+    fleet::record(lastRead);
+    char label[24]; fleet::labelFor(lastRead.info.romId, label, sizeof label);
+    ledger::keep(lastRead, label);   // v2.1: Packrat's history; loop() sends it, so the reply doesn't wait
+  }
 }
 
 static void printReading(const Reading &r) {
@@ -227,8 +233,17 @@ static void handleStatus() {
   kv(o, "ap", apMode ? apName.c_str() : "");
   kvRaw(o, "rssi", String(apMode ? 0 : WiFi.RSSI()));
   kvRaw(o, "fleet", String(fleet::count()));
+  kv(o, "packrat", ledger::last.c_str());
+  kvRaw(o, "packratWaiting", ledger::pending.length() ? "true" : "false");
+  kvRaw(o, "ledgerKey", ledger::hasKey() ? "true" : "false");
   o += "}";
   sendJson(o);
+}
+
+// v2.1: the ledger address and key for Packrat (a blank field keeps what's saved)
+static void handleLedger() {
+  ledger::save(server.arg("url"), server.arg("key"));
+  sendJson(String("{\"ok\":true,\"packrat\":\"") + ledger::last + "\"}");
 }
 
 static void handleScan() {
@@ -288,6 +303,7 @@ static void setupWeb() {
   server.on("/api/forget", HTTP_POST, handleForget);
   server.on("/api/wifi", HTTP_POST, handleWifiSave);
   server.on("/api/wifi/forget", HTTP_POST, handleWifiForget);
+  server.on("/api/ledger", HTTP_POST, handleLedger);
   server.onNotFound(handleNotFound);
   server.begin();
 }
@@ -436,6 +452,7 @@ void setup() {
   while (!Serial && millis() - t0 < 3000) delay(10);
   bus::begin();
   fleet::begin();
+  ledger::begin();
   Serial.printf("\nCellmate %s\n", CELLMATE_VERSION_STR);
   Serial.printf("Data line idle: %s\n", bus::idleLevel() ? "HIGH (pull-up OK)" : "LOW - check the 4.7k pull-up from D1 to 3V3");
   startWifi();
@@ -450,4 +467,5 @@ void loop() {
   ArduinoOTA.handle();
   server.handleClient();
   pollSerial();
+  ledger::service();   // v2.1: the newest reading to Packrat, after its reply has gone
 }

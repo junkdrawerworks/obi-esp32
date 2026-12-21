@@ -20,6 +20,7 @@ Cellmate is a rework of [appositeit/obi-esp32](https://github.com/appositeit/obi
 | Battery actions | GET links, always "success", no OTA password | POST from buttons only, real results, health guard on Clear errors, OTA password |
 | USB serial | Could hang the web server on a partial packet; buffer overflow on long requests | Per-byte timeouts, sized buffers, plus text commands (`read`, `status`, `fleet`, …) |
 | History | None | Up to 32 packs by ROM ID, with your own names |
+| Packrat (v2.1) | None | Each good read also goes to the Switchboard ledger, where Packrat keeps every pack's history; only on home Wi-Fi with the ledger address and key saved |
 | Health | Absolute voltage colours | Verdict from cell spread and limits (OK ≤ 50 mV, WATCH ≤ 100 mV, BAD above or any cell < 2.5 V / > 4.25 V) |
 | Libraries | ArduinoJson, PlatformIO | None beyond the ESP32 core; opens in the Arduino IDE |
 | Leftovers | `Makita.h` battery *emulator* shipped but unused | Removed |
@@ -31,10 +32,11 @@ guide/build-guide.html        The build guide (generated from build-guide.src.ht
 docs/DESIGN.md                How it works, decisions, protocol notes, open risks
 docs/wiring.png / .svg        Wiring diagram
 firmware/cellmate/            The sketch: cellmate.ino, config.h (pins, names, tuning),
-                              lxt_decode.h, makita_bus.h, battery.h, fleet.h, web_page.h
+                              lxt_decode.h, makita_bus.h, battery.h, fleet.h, ledger.h,
+                              send_plan.h, web_page.h
 firmware/web/index.html       The phone page (opens in demo mode from disk)
 firmware/hw_tests/            T1 board alive, T2 pull-ups, T3 battery link
-firmware/tests/               PC tests of the decoder (run_tests.sh)
+firmware/tests/               PC tests: the decoder and the Packrat send plan (run_tests.sh)
 firmware/build_sizes.txt      Compile sizes recorded by tools/build_all.sh
 tools/                        build_all.sh, embed_web.py, make_wiring.py, build_guide.py,
                               check_consistency.py, check_guide_page.py, verify_all.sh
@@ -51,7 +53,7 @@ Edit the page in `firmware/web/index.html`, then run `python3 tools/embed_web.py
 
 ## Status
 
-Verified here: Cellmate and all three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (main sketch also for the C3 Super Mini); the decoder passes 21 PC checks including two 20,000-vector comparisons with the official decoder; the phone page runs in demo mode with no console errors; the guide passes its consistency and browser checks.
+Verified here: Cellmate and all three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (main sketch also for the C3 Super Mini); the decoder passes 21 PC checks including two 20,000-vector comparisons with the official decoder, and the Packrat send plan passes 30; firmware v2.1.0 fills 94% of the app partition; the phone page runs in demo mode with no console errors; the guide passes its consistency and browser checks.
 
 **Not verified: nothing has run on real hardware yet.** The one-wire bit timings are unchanged from the upstream firmware; the critical-section wrapping, hotspot, history and guard are new. Contact numbering (2 = data, 6 = enable from the minus end) comes from two independent write-ups that agree; T3 detects swapped wires. The XIAO's fit in the MakerWorld case, and whether it needs a USB-C backstop cradle, are unconfirmed.
 

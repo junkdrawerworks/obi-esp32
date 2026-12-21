@@ -124,6 +124,17 @@ label.f{display:block;font-size:12px;color:var(--mute);margin:8px 0 4px}
   <div class="row" style="margin-top:10px"><button id="saveWifi">Save and restart</button><button id="forgetWifi">Forget network</button></div>
   <div class="msg" id="wifiMsg"></div>
 </section>
+
+<section class="card">
+  <h2>Packrat</h2>
+  <div id="packratInfo" class="note">Each reading goes to Packrat's history when Cellmate is on your home Wi-Fi.</div>
+  <label class="f" for="lurl">Ledger web app address</label>
+  <input type="text" id="lurl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec">
+  <label class="f" for="lkey">Ledger key</label>
+  <input type="text" id="lkey" autocomplete="off" placeholder="40 letters and digits">
+  <div class="row" style="margin-top:10px"><button id="saveLedger">Save</button></div>
+  <div class="msg" id="ledgerMsg"></div>
+</section>
 <p class="note" id="foot"></p>
 </main>
 
@@ -133,6 +144,7 @@ label.f{display:block;font-size:12px;color:var(--mute);margin:8px 0 4px}
 var $=function(id){return document.getElementById(id)};
 var DEMO=location.protocol==="file:"||/[?&]demo\b/.test(location.search);
 var last=null;
+var demoPackrat="not set up",demoPolls=0;
 
 // ---- demo data (used when opened from disk or with ?demo) ----------------------
 var NOW=Math.floor(Date.now()/1000);
@@ -152,9 +164,9 @@ function demoRead(){
 function api(path,body){
  if(DEMO){
   return new Promise(function(res){setTimeout(function(){
-   if(path==="/api/read")res(demoRead());
+   if(path==="/api/read"){demoPackrat="sending";demoPolls=0;var r=demoRead();r.packrat=demoPackrat;res(r)}
    else if(path==="/api/fleet")res({batteries:demoFleet});
-   else if(path==="/api/status")res({version:"2.0.0",mode:"demo",ip:"–",ssid:"",ap:"",rssi:0,fleet:demoFleet.length});
+   else if(path==="/api/status"){if(demoPackrat==="sending"&&++demoPolls>2)demoPackrat="saved to Packrat";res({version:"2.1.0",mode:"demo",ip:"–",ssid:"",ap:"",rssi:0,fleet:demoFleet.length,packrat:demoPackrat,packratWaiting:demoPackrat==="sending",ledgerKey:true})}
    else if(path==="/api/wifi/scan")res({networks:[{ssid:"HomeNet",rssi:-52},{ssid:"Garage AP",rssi:-71}]});
    else res({ok:true,demo:true});
   },path==="/api/read"?900:150)});
@@ -172,11 +184,40 @@ function ago(t){
 }
 var NOTES={ok:"Cells are balanced.",watch:"Cells are drifting apart (50–100 mV). Charge it fully and read again; balance often recovers.",bad:"A cell is far off (over 100 mV spread, under 2.5 V, or over 4.25 V). Treat this pack with suspicion.",none:"Voltages could not be read."};
 
-function showRead(d){
+// What became of a reading on its way to Packrat: p is Cellmate's word for it, waiting whether it's still to go.
+function packratLine(p,waiting){
+ if(!p||p==="ready")return"";
+ if(p==="sending")return"Sending to Packrat…";
+ if(p==="saved to Packrat")return"Saved to Packrat.";
+ if(p==="not on home Wi-Fi")return"Not sent yet: not on home Wi-Fi. It goes when Cellmate next joins it.";
+ return(waiting?"Not sent yet: ":"Not sent: ")+p+(waiting?". Cellmate tries again.":".");
+}
+var readLine="",polling=0;
+function showSend(p,waiting){var t=packratLine(p,waiting);setMsg("readMsg",readLine+(t?" "+t:""),!!t&&t.indexOf("Not sent")===0)}
+// After a read: ask how the send is going until it has gone or been turned down (Cellmate sends it after replying).
+function followSend(p){
+ var mine=++polling,t0=Date.now();
+ showSend(p,false);
+ if(p!=="sending")return;
+ (function poll(){
+  setTimeout(function(){
+   if(mine!==polling)return;
+   api("/api/status").then(function(s){
+    if(mine!==polling)return;
+    showSend(s.packrat,s.packratWaiting);
+    if(s.packrat==="sending"&&Date.now()-t0<90000)poll();else loadStatus();
+   }).catch(function(){if(mine===polling&&Date.now()-t0<90000)poll()});
+  },1500);
+ })();
+}
+// d: a reading; send: it's one Cellmate is sending to Packrat (Read battery's; the re-read after Clear isn't sent)
+function showRead(d,send){
  last=d;
- if(!d.ok){$("result").classList.add("hidden");$("actions").classList.add("hidden");setMsg("readMsg",d.error||"Read failed",true);return}
+ if(!d.ok){polling++;$("result").classList.add("hidden");$("actions").classList.add("hidden");setMsg("readMsg",d.error||"Read failed",true);return}
  $("result").classList.remove("hidden");$("actions").classList.remove("hidden");
- setMsg("readMsg",d.error?d.error:"Read in "+(d.tookMs/1000).toFixed(1)+" s.",!!d.error);
+ readLine=d.error?d.error:"Read in "+(d.tookMs/1000).toFixed(1)+" s.";
+ setMsg("readMsg",readLine,!!d.error);
+ if(send&&!d.error)followSend(d.packrat);else polling++;
  $("model").textContent=d.model||"unknown";
  $("label").textContent=d.label?d.label:"";
  var v=d.live&&d.live.ok?d.verdict:"none";
@@ -211,7 +252,7 @@ function busy(on){["readBtn","ledOn","ledOff","clearBtn","clearGo"].forEach(func
 
 $("readBtn").onclick=function(){
  busy(true);setMsg("readMsg","Reading…",false);
- api("/api/read").then(function(d){showRead(d);loadFleet()}).catch(function(){setMsg("readMsg","Lost contact with Cellmate.",true)}).then(function(){busy(false)});
+ api("/api/read").then(function(d){showRead(d,true);loadFleet()}).catch(function(){setMsg("readMsg","Lost contact with Cellmate.",true)}).then(function(){busy(false)});
 };
 function led(on){busy(true);api("/api/leds",{on:on?1:0}).then(function(r){setMsg("actMsg",r.ok?(on?"LEDs should all be lit now.":"LED test off."):(r.error||"No answer from the battery."),!r.ok)}).then(function(){busy(false)})}
 $("ledOn").onclick=function(){led(true)};
@@ -261,6 +302,8 @@ function loadStatus(){
   $("wifiInfo").textContent=s.mode==="sta"?"Connected to "+s.ssid+" ("+s.rssi+" dBm). Address "+s.ip+", or http://cellmate.local":
    (s.mode==="ap"?"No home network joined; running its own hotspot "+s.ap+". Pick your network below to join it.":"Demo mode.");
   $("foot").textContent="Cellmate "+s.version+" · "+s.fleet+" batteries remembered";
+  $("packratInfo").textContent="Packrat: "+(s.packrat||"not set up")+". Each reading goes to Packrat's history when Cellmate is on your home Wi-Fi.";
+  $("lkey").placeholder=s.ledgerKey?"leave blank to keep the saved one":"40 letters and digits";
  }).catch(function(){$("net").textContent="offline"});
 }
 $("scanBtn").onclick=function(){
@@ -278,6 +321,11 @@ $("saveWifi").onclick=function(){
 $("forgetWifi").onclick=function(){
  if(!confirm("Forget the saved network? Cellmate restarts as its own hotspot."))return;
  api("/api/wifi/forget",{}).then(function(){setMsg("wifiMsg","Forgotten. Cellmate restarts as its hotspot.",false)});
+};
+$("saveLedger").onclick=function(){
+ var u=$("lurl").value.trim(),k=$("lkey").value.trim();
+ if(u&&!/^https:\/\/script\.google\.com\//.test(u)){setMsg("ledgerMsg","That isn't a ledger address: it starts https://script.google.com/.",true);return}
+ api("/api/ledger",{url:u,key:k}).then(function(r){setMsg("ledgerMsg","Saved. Packrat: "+(r.packrat||"ready")+". Read a pack to send its first reading.",false);loadStatus()});
 };
 loadStatus();loadFleet();
 })();

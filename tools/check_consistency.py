@@ -16,7 +16,7 @@ guide = (ROOT / "guide/build-guide.html").read_text(encoding="utf-8")
 errors = []
 
 SOURCES = {
-    "tests": ["firmware/tests/test_decode.cpp"],
+    "tests": ["firmware/tests/test_decode.cpp", "firmware/tests/test_send_plan.cpp"],
     "T1_board_alive": ["firmware/hw_tests/T1_board_alive/T1_board_alive.ino"],
     "T2_pullups": ["firmware/hw_tests/T2_pullups/T2_pullups.ino"],
     "T3_battery_link": ["firmware/hw_tests/T3_battery_link/T3_battery_link.ino"],
@@ -91,11 +91,11 @@ for m in re.finditer(r'<code>((?:firmware|cellmate)\\[^<]+)</code>', guide):
 for m in re.finditer(r'<code>(firmware/[^<]+\.sh)</code>', guide):
     if not (ROOT / m.group(1)).exists():
         errors.append(f"script in guide doesn't exist: {m.group(1)}")
-for name in ["cellmate.ino", "config.h", "lxt_decode.h", "makita_bus.h", "battery.h", "fleet.h", "web_page.h"]:
+for name in ["cellmate.ino", "config.h", "lxt_decode.h", "makita_bus.h", "battery.h", "fleet.h", "ledger.h", "send_plan.h", "web_page.h"]:
     if not (ROOT / "firmware/cellmate" / name).exists():
         errors.append(f"sketch file missing: {name}")
 listed = re.search(r"holds (\w+) files", guide)
-words = {"seven": 7, "six": 6, "five": 5}
+words = {"nine": 9, "eight": 8, "seven": 7, "six": 6, "five": 5}
 if listed and words.get(listed.group(1)) != len(list((ROOT / "firmware/cellmate").glob("*.[hi]*"))):
     errors.append("the guide's sketch file count is wrong")
 
