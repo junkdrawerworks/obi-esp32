@@ -38,6 +38,8 @@ firmware/web/index.html       The phone page (opens in demo mode from disk)
 firmware/hw_tests/            T1 board alive, T2 pull-ups, T3 battery link
 firmware/tests/               PC tests: the decoder and the Packrat send plan (run_tests.sh)
 firmware/build_sizes.txt      Compile sizes recorded by tools/build_all.sh
+hardware/                     The case: make_case.py remixes MakerWorld 2087559 (in source/) for the XIAO;
+                              cellmate_housing.stl, cellmate_cradle.stl, cellmate_lid.stl
 tools/                        build_all.sh, embed_web.py, make_wiring.py, build_guide.py,
                               check_consistency.py, check_guide_page.py, verify_all.sh
 ```

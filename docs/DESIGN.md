@@ -46,7 +46,11 @@ obi-esp32 used raw 36/37, 30, 29 and 26 for charge count, lock, status and capac
 
 `ledger.h` keeps the newest good read in flash and `loop()` sends it to the Switchboard ledger (a Google Apps Script web app) over HTTPS, so the page's reply never waits on Google. It only sends when Cellmate is on its home network and the ledger address (`https://script.google.com/…`) and key are saved from the page's Packrat card. Each reading is a put under `<rom hex>-<time>`, so a retry rewrites its own row. When to try and retry is `send_plan.h`, which is plain C++ and PC-tested (30 checks). A newer read replaces one still waiting. The cost is app space: 94% of the default partition, against 84% for v2.0; if a later change outgrows it, the fallback is the Minimal SPIFFS partition scheme.
 
-## Decisions
+### Case remix (21 Dec)
+
+The MakerWorld OBI case (2087559) holds the same yellow block in a hood under its floor and a 6.3 mm spade in a 1 mm slot beside it; both were test-fitted on a pack and are kept untouched. It was drawn for an Arduino Nano, so `hardware/make_case.py` changes it for the XIAO: walls 7 mm taller (the spade barrel stands 3 mm above the original rim); a cradle that sets the board 4.9 mm above the floor, clear of the block's side arms (3.0 mm) and the wires under the board, with a backstop and hook behind the board, a lip in front of it, and a strut to the far wall that takes the plug's push; the Nano's USB opening filled and a 10 x 4 mm opening cut at the new socket height with a 0.4 mm recess for the plug body; a lid post on the backstop and a fork over the spade barrel. The script's checks model the XIAO (1.1 mm board, socket 1.8 mm past its edge), the block arms, the under-board wires, the spade barrel and a USB-C plug, and fail the build on any overlap or if pushing, pulling or lifting the board or lifting the spade isn't stopped.
+
+
 
 - **Connector: OTOTEC pre-wired battery adapter** (BL1830, 6-pin, 15 cm ribbon), Dec 2026. Its ribbon replaces the blue and yellow wires of the October design, so nothing is soldered at 2.54 mm tails next to battery contacts. The ribbon order is unknown, so the guide finds the contact 2 and 6 wires with a continuity test (step 4.3) and marks them with one and two dots. The four spare wires are cut, staggered and sealed.
 - **No bus board.** One module and no shared lines except 3V3, which both pull-ups take straight from the XIAO's pad. Wires go straight to the castellated pads.
