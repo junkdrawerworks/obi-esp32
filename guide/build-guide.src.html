@@ -90,6 +90,16 @@ ol.steps>li.done .body{opacity:.55}
 .body ol,.body ul{margin:4px 0 10px;padding-left:22px}
 .body li{margin:5px 0;max-width:66ch}
 .done-when{font:13px/1.5 var(--mono);color:var(--pass);margin:8px 0 0}
+.you-need{font-size:14.5px;background:var(--surface);border-left:3px solid var(--accent);padding:6px 10px;margin:4px 0 10px;max-width:66ch}
+.tick{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.tick input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--pass);flex:none;cursor:pointer}
+tr.done td{opacity:.55}
+.tick-count{font:12.5px/1.4 var(--mono);color:var(--muted);margin:-6px 0 14px}
+.joint-fig{margin:10px 0 4px;max-width:460px}
+.joint-fig svg{width:100%;height:auto;display:block;background:var(--surface);border:1px solid var(--rule);border-radius:3px}
+.j-board{fill:#2B5C3A}.j-pad{fill:#C9A227}.j-res{fill:#E9D3A9;stroke:#8A5A2B;stroke-width:2}
+.j-leg{stroke:#8C8C8C;stroke-width:3}.j-wire{stroke:#9AA0A6;stroke-width:3}.j-ins{stroke:var(--muted);stroke-width:7;stroke-linecap:round;opacity:.45}
+.j-solder{fill:#B8BEC4;stroke:#7D848A;stroke-width:1.5}.j-t{font:12px var(--mono);fill:var(--ink)}
 .done-when::before{content:"Done when: ";font-weight:600}
 
 /* ---- checkpoints ---- */
@@ -140,7 +150,7 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
 
 <div class="wrap">
 <header class="top">
-  <p class="eyebrow">Build guide · firmware v2.0.0 · 28 Oct 2026 · Seeed XIAO ESP32-C3</p>
+  <p class="eyebrow">Build guide · firmware v2.0.0 · 21 Dec 2026 · Seeed XIAO ESP32-C3</p>
   <h1>Cellmate</h1>
   <p class="dek">A little box that clips onto a Makita 18V LXT battery and reads it out to your phone: cell voltages, charge count, lock state and temperatures, with a remembered history of every pack you own. It starts from the obi-esp32 project, fixes its decoding, and adds a setup hotspot, a battery history and a guarded Clear errors. Fourteen checkpoints from a downloaded zip to a closed case.</p>
   <dl class="specs">
@@ -181,10 +191,13 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   <p class="eyebrow">Where it stands</p>
   <h2>Firmware compiles and its decoding matches the official tool. Nothing has touched a battery yet.</h2>
   <p class="lead">Cellmate and the three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (the main sketch also for a C3 Super Mini). The battery decoder passes 21 PC checks, two of which compare it with the official OBI-1 decoder on 20,000 random battery responses each. The phone page runs in demo mode in a browser with no errors.</p>
-  <p><b>Not verified yet:</b> nothing has run on real hardware. The one-wire timing is copied unchanged from the upstream firmware, which is proven on real packs, but the Wi-Fi-safe version of it, the hotspot and the history are new. The connector's contact numbering comes from two independent write-ups that agree (contact 2 data, contact 6 enable, counted from the minus end); test T3 in Part 5 catches swapped wires. I couldn't open the MakerWorld case files from here, so the XIAO's fit in that case is unconfirmed until steps 4.1 and 8.1.</p>
+  <p><b>Not verified yet:</b> nothing has run on real hardware. The one-wire timing is copied unchanged from the upstream firmware, which is proven on real packs, but the Wi-Fi-safe version of it, the hotspot and the history are new. The yellow block's contact numbering comes from two independent write-ups that agree (contact 2 data, contact 6 enable, counted from the minus end); test T3 in Part 5 catches swapped wires. I couldn't open the MakerWorld case files from here, so the XIAO's fit in that case, and whether anything stops it sliding back when USB-C goes in, are unconfirmed until steps 4.1 and 8.1. The OTOTEC ribbon's order is unknown, so step 4.3 finds the two wires with the meter.</p>
   <div class="note">
-    <p class="eyebrow">Updated 28 Oct, evening</p>
-    <p>The ground spade is now a red male terminal from your TICONN kit, so nothing is left to buy but the connector. Steps 2.1, 5.1 and 5.2 changed; the 5 mm heat-shrink is gone.</p>
+    <p class="eyebrow">Updating from the 28 Oct guide</p>
+    <p><b>New connector.</b> The guide now uses the OTOTEC pre-wired adapter: its ribbon replaces the blue and yellow wires, and nothing is soldered at the yellow block. Re-read Parts 1 to 5 and step 8.1, and checkpoints 3, 7, 8 and 13. Step 5.1 now insulates the four spare ribbon wires and tapes the leads to the board so a tug can't lift a pad; step 5.3 is a trial seat on the pack. Steps 4.4 and 4.5 now trim the resistor legs before sleeving them. Once cased, the case holds the spade, so it can only enter the minus slot (step 8.1).</p>
+    <p><b>Current build rules.</b> The parts list and the print list have tick boxes with counts, for filling the project box. Each assembly step starts with a "You need" line. Step 4.1 checks whether the XIAO can slide back in the case when USB-C goes in; if it can, you send me three measurements and I send a cradle with a solid backstop (step 8.1).</p>
+    <p><b>Re-download the zip.</b> T2 and T3 now name the ribbon wires in their fail messages. The main Cellmate firmware hasn't changed. Your Part 0 marks carry over.</p>
+    <p><b>Packrat.</b> Firmware v2.1, which also posts each read to the Packrat ledger, lives in the NFC Tags package and isn't in this zip yet. This guide installs v2.0. Once v2.1 is merged into this branch, Part 6 and its checkpoints will be updated to match.</p>
   </div>
   <p>Tick each step as you finish it and mark each checkpoint Pass or Fail. A failed checkpoint opens its own fix list. Your marks follow you between the phone and the laptop, and I can see them, so a comment doesn't need to say how far you've got.</p>
 </section>
@@ -195,29 +208,32 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   <div class="tbl"><table>
     <thead><tr><th>Item</th><th>Status</th><th>Where</th><th>Notes</th></tr></thead>
     <tbody>
-      <tr id="need-xiao" data-comment-target><td>Seeed XIAO ESP32-C3</td><td><span class="tag have">Have</span></td><td class="m">BIG (uncounted)</td><td>Not the XIAO ESP32-S3 or C6. Test T1 prints the chip name to confirm. Native USB, so Windows needs no driver.</td></tr>
-      <tr id="need-antenna" data-comment-target><td>XIAO's stick-on Wi-Fi antenna</td><td><span class="tag check">Check</span></td><td class="m">came in the XIAO's bag</td><td>A flat rectangle on a thin lead ending in a tiny round U.FL plug. The C3 has no antenna on the board, so it's needed.</td></tr>
-      <tr id="need-resistors" data-comment-target><td>4.7 kΩ resistor × 2</td><td><span class="tag have">Have</span></td><td class="m">bulk kit</td><td>From the blue metal-film kit: bands yellow, violet, black, brown, then a gap and brown. Step 1.2 measures them.</td></tr>
-      <tr id="need-connector" data-comment-target><td>Makita LXT charger connector</td><td><span class="tag buy">Buy</span></td><td class="m">about $3–6</td><td>Search "BL1830 charger connector terminal for Makita" (AliExpress) or "Makita charger terminal replacement" (Amazon, about $8–12). It's the plastic block with a row of sprung contacts that mates with the battery's terminal block, with solder tails on the back. Buy two; they're cheap and slow to ship.</td></tr>
-      <tr id="need-spade" data-comment-target><td>Male spade terminal (tab)</td><td><span class="tag have">Have</span></td><td class="m">TICONN kit</td><td>A <b>red male</b> from the TICONN nylon kit (22–18 AWG; the tab is the standard 6.3 mm). Not the AIRIC reds: those are all female. Step 2.1 test-fits it in the battery's minus slot.</td></tr>
-      <tr id="need-wire" data-comment-target><td>Hookup wire, 26 AWG stranded</td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 10 cm each of <span class="sw b"></span>blue, <span class="sw y"></span>yellow and <span class="sw k"></span>black; step 4.1 sets the final lengths. Silicone-insulated folds best in a small case. 24–28 AWG is fine.</td></tr>
-      <tr id="need-heatshrink" data-comment-target><td>Heat-shrink, 2 and 3 mm</td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 1 cm each: four of 2 mm for the resistor legs, two of 3 mm for the connector tails. The spade's own nylon sleeve insulates its crimp.</td></tr>
-      <tr id="need-usb" data-comment-target><td>USB-C data cable</td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Laptop for building. In use, any USB charger or power bank powers it.</td></tr>
-      <tr id="need-battery" data-comment-target><td>A charged Makita 18V pack</td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Any BL18xx. Use a healthy, unlocked one for the first test so a failure can only be the wiring.</td></tr>
-      <tr id="need-case" data-comment-target><td>Printed case</td><td><span class="tag check">Print</span></td><td class="m">MakerWorld 2087559</td><td>"Makita 18V Battery Unlock Device (OBI)". Designed around the same charger connector. Printed in step 1.4.</td></tr>
+      <tr id="need-xiao" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-xiao" data-step="pt-xiao" aria-label="In the project box: Seeed XIAO ESP32-C3"><span>Seeed XIAO ESP32-C3</span></label></td><td><span class="tag have">Have</span></td><td class="m">BIG (uncounted)</td><td>Not the XIAO ESP32-S3 or C6. Test T1 prints the chip name to confirm. Native USB, so Windows needs no driver.</td></tr>
+      <tr id="need-antenna" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-antenna" data-step="pt-antenna" aria-label="In the project box: XIAO's stick-on Wi-Fi antenna"><span>XIAO's stick-on Wi-Fi antenna</span></label></td><td><span class="tag check">Check</span></td><td class="m">came in the XIAO's bag</td><td>A flat rectangle on a thin lead ending in a tiny round U.FL plug. The C3 has no antenna on the board, so it's needed.</td></tr>
+      <tr id="need-resistors" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-resistors" data-step="pt-resistors" aria-label="In the project box: 4.7 kΩ resistor × 2"><span>4.7 kΩ resistor × 2</span></label></td><td><span class="tag have">Have</span></td><td class="m">bulk kit</td><td>From the blue metal-film kit: bands yellow, violet, black, brown, then a gap and brown. Step 1.2 measures them.</td></tr>
+      <tr id="need-connector" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-connector" data-step="pt-connector" aria-label="In the project box: OTOTEC battery adapter, BL1830, 6-pin, 15 cm"><span>OTOTEC battery adapter, BL1830, 6-pin, 15 cm</span></label></td><td><span class="tag have">Have</span></td><td class="m">Amazon two-pack (14 Dec)</td><td>A yellow block that takes the battery's terminal block, pre-wired with a ribbon of six white wires to a white 6-pin 2.5 mm plug. The plug gets cut off. Not a tool-side adapter (flat metal blades sticking out of the block), not the bare version with solder pins on the back, and not a 40 V XGT part. Use one; keep the other as a spare.</td></tr>
+      <tr id="need-spade" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-spade" data-step="pt-spade" aria-label="In the project box: Male spade terminal (tab) × 2"><span>Male spade terminal (tab) × 2</span></label></td><td><span class="tag have">Have</span></td><td class="m">TICONN kit</td><td>A <b>red male</b> from the TICONN nylon kit (22–18 AWG; the tab is the standard 6.3 mm). Not the AIRIC reds: those are all female. Step 2.1 test-fits one in the battery's minus slot; the second covers a redone crimp (step 5.2).</td></tr>
+      <tr id="need-wire" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-wire" data-step="pt-wire" aria-label="In the project box: Hookup wire, 26 AWG stranded, black"><span>Hookup wire, 26 AWG stranded, black</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 10 cm of <span class="sw k"></span>black for ground; step 4.1 sets the length. Silicone-insulated folds best in a small case. 24–28 AWG is fine.</td></tr>
+      <tr id="need-heatshrink" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-heatshrink" data-step="pt-heatshrink" aria-label="In the project box: Heat-shrink, 2 mm"><span>Heat-shrink, 2 mm</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>Eight 1 cm pieces: four for the resistor legs (steps 4.4 and 4.5), four for the spare ribbon wires' cut ends (step 5.1). The spade's own nylon sleeve insulates its crimp.</td></tr>
+      <tr id="need-usb" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-usb" data-step="pt-usb" aria-label="In the project box: USB-C data cable"><span>USB-C data cable</span></label></td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Laptop for building. In use, any USB charger or power bank powers it.</td></tr>
+      <tr id="need-battery" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-battery" data-step="pt-battery" aria-label="In the project box: A charged Makita 18V pack"><span>A charged Makita 18V pack</span></label></td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Any BL18xx. Use a healthy, unlocked one for the first test so a failure can only be the wiring.</td></tr>
+      <tr id="need-tape" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-tape" data-step="pt-tape" aria-label="In the project box: Kapton or electrical tape, sewing pin, rubber band"><span>Kapton or electrical tape, a sewing pin, a rubber band</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>Tape anchors the leads (step 5.1). The pin goes on a meter probe to touch one contact at a time (step 4.3). The rubber band holds the block on the pack for T3 (step 5.5).</td></tr>
+      <tr id="need-case" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-case" data-step="pt-case" aria-label="In the project box: Printed case"><span>Printed case</span></label></td><td><span class="tag check">Print</span></td><td class="m">MakerWorld 2087559</td><td>"Makita 18V Battery Unlock Device (OBI)". Designed around the same yellow block. Printed in step 1.4. Whatever screws its MakerWorld page lists for the lid: check you have them, with the count.</td></tr>
     </tbody>
   </table></div>
+  <p class="tick-count" data-tick-count="pt" data-label="parts in the project box">0 of 11 parts in the project box</p>
+  <p>Tick each part as it goes from Parts Bin into the project box.</p>
 
   <h3>Tools</h3>
-  <p>Soldering iron, solder and flux, solder wick (braid), a magnifier or loupe, flush cutters, wire stripper, multimeter (continuity, DC volts, ohms), crimper or small pliers for the spade, heat gun or lighter for heat-shrink, a fine marker or paint pen, string or a paper strip for measuring wire runs, and calipers only if Part 8's fit check asks for them. Helping hands or tape to hold the XIAO while soldering.</p>
+  <p>Soldering iron, solder and flux, solder wick (braid), a magnifier or loupe, flush cutters, wire stripper, multimeter (continuity, DC volts, ohms), crimper or small pliers for the spade, heat gun or lighter for heat-shrink, a fine marker or paint pen, string or a paper strip for measuring wire runs, and calipers (step 4.1). Helping hands or tape to hold the XIAO while soldering.</p>
 
   <h3>The wiring</h3>
-  <p>Three wires and two resistors. Nothing touches the battery's plus terminal, and Cellmate takes no power from the pack.</p>
+  <p>Two ribbon wires, one black wire and two resistors. Nothing touches the battery's plus terminal, and Cellmate takes no power from the pack. The ribbon's wires are all white, so step 4.3 marks them with one and two dots.</p>
   <div class="tbl"><table>
     <thead><tr><th>From</th><th>Where it is</th><th>To</th><th>Wire</th></tr></thead>
     <tbody>
-      <tr id="need-w-d1" data-comment-target><td class="m">XIAO D1</td><td>left edge, 2nd pad from the USB end</td><td>connector contact 2 (data)</td><td><span class="sw b"></span>Blue</td></tr>
-      <tr id="need-w-d2" data-comment-target><td class="m">XIAO D2</td><td>left edge, 3rd pad from the USB end</td><td>connector contact 6 (enable)</td><td><span class="sw y"></span>Yellow</td></tr>
+      <tr id="need-w-d1" data-comment-target><td class="m">XIAO D1</td><td>left edge, 2nd pad from the USB end</td><td>contact 2 on the yellow block (data)</td><td><span class="sw b"></span>ribbon wire, 1 dot</td></tr>
+      <tr id="need-w-d2" data-comment-target><td class="m">XIAO D2</td><td>left edge, 3rd pad from the USB end</td><td>contact 6 on the yellow block (enable)</td><td><span class="sw y"></span>ribbon wire, 2 dots</td></tr>
       <tr id="need-w-gnd" data-comment-target><td class="m">XIAO GND</td><td>right edge, 2nd pad from the USB end</td><td>spade, in the battery's minus slot</td><td><span class="sw k"></span>Black</td></tr>
       <tr id="need-w-r1" data-comment-target><td class="m">R1 4.7 kΩ</td><td>lying on the shield, legs on the top of the pads</td><td>D1 to 3V3</td><td><span class="sw n"></span>resistor</td></tr>
       <tr id="need-w-r2" data-comment-target><td class="m">R2 4.7 kΩ</td><td>lying on the shield, legs on the top of the pads</td><td>D2 to 3V3</td><td><span class="sw n"></span>resistor</td></tr>
@@ -225,8 +241,8 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   </table></div>
   <p>"Left" and "right" are with the board face up (the side with the metal shield) and the USB-C socket pointing away from you. Seeed prints the pin names on its pinout card, not always on the board, so count pads from the USB end. Pad names: <code>D1</code> may be shown as <code>GPIO3</code>, <code>D2</code> as <code>GPIO4</code>. Every other pad stays empty, 5V included.</p>
   <figure class="diagram" id="need-diagram" data-comment-target>
-    <img src="data:image/png;base64,__WIRING_PNG__" alt="Wiring diagram: XIAO D1 blue to contact 2, D2 yellow to contact 6, GND black to a spade in the minus slot, two 4.7k resistors from D1 and D2 to 3V3">
-    <figcaption>Each pad is a square with one wire on it, in its real position. Lines don't cross. Both resistors end on the one 3V3 pad.</figcaption>
+    <img src="data:image/png;base64,__WIRING_PNG__" alt="Wiring diagram: XIAO D1 to contact 2 and D2 to contact 6 by two ribbon wires, GND black to a spade in the minus slot, two 4.7k resistors from D1 and D2 to 3V3">
+    <figcaption>Pads are drawn in their real positions. Lines don't cross. Blue and yellow only tell the two white ribbon wires apart. The resistors are drawn where they connect; their bodies really lie on the shield, clear of the buttons (step 4.4).</figcaption>
   </figure>
   <div class="note caution">
     <p class="eyebrow">Three ways to hurt something</p>
@@ -236,7 +252,9 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   </div>
   <div class="note">
     <p class="eyebrow">Putting it on and taking it off a pack</p>
-    <p><b>On:</b> spade into the minus slot, then the connector onto the block, then USB. <b>Off:</b> USB, then the connector, then the spade. Solder and check continuity only with it off the battery and unplugged.</p>
+    <p><b>On the bench (Parts 5 to 7):</b> spade into the minus slot, then the yellow block onto the battery's terminal block, then USB. <b>Off:</b> USB, then the yellow block, then the spade.</p>
+    <p><b>Once cased (Part 8 on):</b> the case holds the spade and the block side by side, so they go on together: case onto the pack, then USB. <b>Off:</b> USB, then the case.</p>
+    <p>Both slide in from the open end of their slots, the way a tool's terminals slide onto the pack. Solder and check continuity only with it off the battery and unplugged.</p>
   </div>
 </section>
 
@@ -303,11 +321,12 @@ ALL TESTS PASS</pre>
 <section id="p1">
   <p class="part">Part 1 · about 15 minutes, plus shipping</p>
   <h2>Parts and tools</h2>
-  <p class="lead">Order the connector first: it's the only part you don't have. While it ships, print the case (step 1.4) and do Part 0, step 2.1 and Part 3; none of them needs the connector.</p>
+  <p class="lead">Gather everything into one project box, ticking the parts list as you go. Start the case print (step 1.4) first: it runs while you do Parts 2 to 4.</p>
   <ol class="steps">
     <li id="s11" data-comment-target><div class="no"><span>1.1</span><input type="checkbox" id="chk-s11" data-step="s11" aria-label="Step 1.1 done"></div><div class="body">
       <h4>Find the XIAO and its antenna</h4>
-      <ol>
+      <p class="you-need"><b>You need:</b> the BIG bin.</p>
+<ol>
         <li>Take one XIAO ESP32-C3 from the BIG bin. Its bag or box says <b>XIAO ESP32C3</b>.</li>
         <li>Find its antenna: a flat rectangle with a thin lead ending in a round plug about 2 mm across.</li>
         <li>On the board, find the matching round socket (U.FL) near one corner.</li>
@@ -317,28 +336,42 @@ ALL TESTS PASS</pre>
     </div></li>
     <li id="s12" data-comment-target><div class="no"><span>1.2</span><input type="checkbox" id="chk-s12" data-step="s12" aria-label="Step 1.2 done"></div><div class="body">
       <h4>Pick and measure two 4.7 kΩ resistors</h4>
-      <ol>
+      <p class="you-need"><b>You need:</b> the bulk resistor kit, the meter.</p>
+<ol>
         <li>From the blue metal-film kit, take two with bands <b>yellow, violet, black, brown</b>, then a gap and a brown tolerance band.</li>
         <li>Measure each on the meter's ohms range, without holding both legs in your fingers.</li>
       </ol>
       <p class="done-when">both read between 4.6 and 4.8 kΩ.</p>
     </div></li>
     <li id="s13" data-comment-target><div class="no"><span>1.3</span><input type="checkbox" id="chk-s13" data-step="s13" aria-label="Step 1.3 done"></div><div class="body">
-      <h4>Look over the connector when it arrives</h4>
+      <h4>Look over the OTOTEC adapter</h4>
+      <p class="you-need"><b>You need:</b> one OTOTEC adapter; put the second in Parts Bin as a spare.</p>
       <ol>
-        <li>On the mating face, count the sprung contacts in the row. Expect seven positions; one of them may be empty.</li>
-        <li>On the back, find a solder tail or pin behind each contact, at 2.54 mm spacing.</li>
+        <li>Look into the yellow block's open slot. A row of sprung metal contacts sits inside it: these press on the battery's flat contacts.</li>
+        <li>Check it's the battery side: the battery's terminal block slides into this slot. A tool-side part has flat metal blades sticking out instead.</li>
+        <li>Count the contact positions along the slot from one end to the other, including any empty position. Expect six contacts and perhaps one empty position at an end. Note which end has the gap.</li>
+        <li>Follow the ribbon: six white wires, each with a thin stripe, ending in a white 6-pin plug.</li>
       </ol>
-      <p class="done-when">you can see which tail belongs to which contact.</p>
+      <p>The stripes don't say which wire goes to which contact, and the plug's numbering can't be trusted. Step 4.3 finds the two that matter with the meter.</p>
+      <p class="done-when">a battery-side block, six wires, and the spare put away.</p>
     </div></li>
     <li id="s14" data-comment-target><div class="no"><span>1.4</span><input type="checkbox" id="chk-s14" data-step="s14" aria-label="Step 1.4 done"></div><div class="body">
       <h4>Print the case</h4>
-      <ol>
+      <p class="you-need"><b>You need:</b> the P1S, PETG or PETG-CF filament.</p>
+<ol>
         <li>On MakerWorld, open model 2087559, "Makita 18V Battery Unlock Device (OBI)", and open it in Bambu Studio.</li>
         <li>Print on the <b>P1S</b> with the designer's plate as it loads: leave every part as it lands on the plate, don't rotate anything, and keep the designer's layer height, wall count and supports.</li>
         <li>Material: PETG (or PETG-CF). A pack can come off a charger warm, and PLA softens sooner.</li>
       </ol>
-      <p>The connector pocket's walls hold the connector against the pack. Printed as designed, those walls are strongest across their layers, which is why the orientation stays as it is.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Print</th><th>Material</th><th>Printer and settings</th></tr></thead>
+        <tbody>
+          <tr id="print-case" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pr-case" data-step="pr-case" aria-label="Printed: the case plate"><span>Case: the designer's whole plate (MakerWorld 2087559)</span></label></td><td>PETG or PETG-CF</td><td>P1S; the designer's layer height, walls and supports; as it lands on the plate, nothing rotated; one copy</td></tr>
+          <tr id="print-cradle" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pr-cradle" data-step="pr-cradle" aria-label="Printed: the XIAO cradle, or not needed"><span>XIAO cradle, only if step 4.1 calls for one (tick it if not needed)</span></label></td><td>PETG</td><td>P1S; settings come with the STL I send</td></tr>
+        </tbody>
+      </table></div>
+      <p class="tick-count" data-tick-count="pr" data-label="prints done">0 of 2 prints done</p>
+      <p>The block's pocket walls hold the block against the pack. Printed as designed, those walls are strongest across their layers, which is why the orientation stays as it is.</p>
       <p class="done-when">all the plate's parts are off the printer and cleaned up.</p>
     </div></li>
   </ol>
@@ -349,7 +382,7 @@ ALL TESTS PASS</pre>
       <div>
         <p class="cp-lbl">Pass when</p>
         <ul>
-          <li>You have a XIAO ESP32-C3 with its antenna, both resistors measure 4.6–4.8 kΩ, the case is printed, and the connector, spade, wire and heat-shrink are on the bench.</li>
+          <li>You have a XIAO ESP32-C3 with its antenna, both resistors measure 4.6–4.8 kΩ, the OTOTEC adapter is the battery-side kind, the case is printed, and the parts list reads <code>11 of 11 parts in the project box</code>.</li>
         </ul>
       </div>
       <div class="cp-actions"><button type="button" class="b-pass" id="cp2-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp2-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp2" hidden>Comment</button></div>
@@ -371,7 +404,7 @@ ALL TESTS PASS</pre>
 <section id="p2">
   <p class="part">Part 2 · about 10 minutes</p>
   <h2>Map the battery before soldering</h2>
-  <p class="lead">Two facts decide the whole wiring: which big slot is minus, and which end of the connector is contact 1. Settle both with the meter and a marker, on the battery itself, before anything is soldered.</p>
+  <p class="lead">Two facts decide the whole wiring: which big slot is minus, and which end of the yellow block is contact 1. Settle both with the meter and a marker, on the battery itself, before anything is soldered.</p>
   <div class="note caution">
     <p class="eyebrow">Before you probe</p>
     <p>One probe per slot, and never anything metal touching both slots at once.</p>
@@ -379,37 +412,40 @@ ALL TESTS PASS</pre>
   <ol class="steps">
     <li id="s21" data-comment-target><div class="no"><span>2.1</span><input type="checkbox" id="chk-s21" data-step="s21" aria-label="Step 2.1 done"></div><div class="body">
       <h4>Find the minus slot</h4>
+      <p class="you-need"><b>You need:</b> a charged pack, the meter, a marker, one red male spade (no wire yet).</p>
       <ol>
         <li>Look at the top of the battery, where a tool slides on. In the middle is the yellow terminal block with a row of small contacts. The two big terminals sit in wide slots, one on each side of it.</li>
         <li>Meter on DC volts. Push the black probe tip into one big slot until it touches the metal inside, and the red tip into the other.</li>
         <li>Read the sign. <b>Positive</b> (about +18 to +21 V): the slot with the black probe is minus. <b>Negative</b>: the other slot is minus.</li>
         <li>Mark the minus slot on the battery's plastic with the marker: a "−" beside it.</li>
-        <li>Test-fit a red male spade from the TICONN kit (no wire on it yet) in the minus slot, pushed in until its nylon collar stops it. It should go in with light pressure and stay put when the battery is turned over. With the meter still on DC volts, push the black probe tip into the spade's open back end (where a wire would go) so it touches the metal barrel, and the red probe into the other slot: the same +18 to +21 V means the tab reaches the contact.</li>
+        <li>Test-fit a red male spade from the TICONN kit (no wire on it yet): slide its tab into the minus slot from the slot's open end, the way a tool's terminal goes in, until its nylon collar stops it. It should go in with light pressure and stay put when the battery is turned over. With the meter still on DC volts, push the black probe tip into the spade's open back end (where a wire would go) so it touches the metal barrel, and the red probe into the other slot: the same +18 to +21 V means the tab reaches the contact.</li>
       </ol>
       <p class="done-when">the minus slot is marked and the spade grips in it.</p>
     </div></li>
     <li id="s22" data-comment-target><div class="no"><span>2.2</span><input type="checkbox" id="chk-s22" data-step="s22" aria-label="Step 2.2 done"></div><div class="body">
-      <h4>Number the connector's contacts</h4>
+      <h4>Mark contact 1 on the yellow block</h4>
+      <p class="you-need"><b>You need:</b> the pack, the OTOTEC adapter, a marker.</p>
       <ol>
-        <li>Hold the connector against the battery's yellow block the way it will mate (contacts touching, as a charger would). It only lines up one way round.</li>
-        <li>While it's held there, draw a "−" on the connector's body at the end nearest the marked minus slot. That end is <b>contact 1</b>.</li>
-        <li>Cross-check on the battery's block: on most packs position 7, at the far end from the minus slot, has no contact. If yours shows a gap there, the end is right.</li>
-        <li>Take the connector off. Turn it to see its back, find the "−" end again, and count tails from that end: 1, 2, 3, 4, 5, 6, 7.</li>
-        <li>Mark the tails for <b>contact 2</b> and <b>contact 6</b> with a dot each.</li>
+        <li>Hold the adapter's yellow block on the battery's yellow terminal block the way it will mate, as a charger would.</li>
+        <li>If it seems to sit either way round, the mark you draw next decides which way it goes from now on.</li>
+        <li>While it's held there, draw a "−" at the end nearest the marked minus slot, twice: on the face you can see from above while it's mated, and on the end face itself, so one stays visible in the case. That end is <b>contact 1</b>.</li>
+        <li>Cross-check on the battery's terminal block: on most packs position 7, at the far end from the minus slot, has no contact. If yours shows a gap there, the end is right.</li>
+        <li>On the yellow block, any empty position you found in step 1.3 should be at the end away from the "−". Positions are counted including a gap. If the gap is at the "−" end, stop and tell me.</li>
       </ol>
-      <p>Contact 2 is the one-wire data line; contact 6 is enable. Both write-ups I checked number them from the minus end. If the two are swapped, nothing is harmed, and test T3 tells you to swap them.</p>
-      <p class="done-when">two dots on the connector's back.</p>
+      <p>Contact 2 (one-wire data) is second from the "−" end and contact 6 (enable) is sixth. Both write-ups I checked number them from the minus end. If the two turn out swapped, nothing is harmed, and test T3 says so.</p>
+      <p class="done-when">the block has a "−" on its top face and its end face at the contact-1 end.</p>
     </div></li>
   </ol>
 
   <div class="cp" id="cp3" data-cp="3" data-comment-target>
-    <div class="cp-head"><span class="cp-tag">Checkpoint 3</span><span class="cp-title">Minus slot and contacts 2 and 6 marked</span><span class="cp-stamp">Not run</span></div>
+    <div class="cp-head"><span class="cp-tag">Checkpoint 3</span><span class="cp-title">Minus slot and contact 1 marked</span><span class="cp-stamp">Not run</span></div>
     <div class="cp-body">
       <div>
         <p class="cp-lbl">Pass when</p>
         <ul>
           <li>The meter read <b>+18 to +21 V</b> with the black probe in the slot you marked "−".</li>
-          <li>The connector's minus end has a "−", and contacts 2 and 6 are dotted on its back, counted from that end.</li>
+          <li>A red male spade grips in the minus slot, and the meter reads +18 to +21 V from its barrel to the other slot.</li>
+          <li>The yellow block has a "−" at the end that sat nearest the minus slot.</li>
         </ul>
       </div>
       <div class="cp-actions"><button type="button" class="b-pass" id="cp3-pass" aria-pressed="false">Pass</button><button type="button" class="b-fail" id="cp3-fail" aria-pressed="false">Fail</button><button type="button" class="b-stuck" data-for="cp3" hidden>Comment</button></div>
@@ -420,7 +456,7 @@ ALL TESTS PASS</pre>
             <tr id="cp3-zero" data-comment-target><td>0 V or a flickering reading</td><td>A probe isn't touching metal. The contacts sit deep in the slot; push the tip in further, along the slot's length.</td></tr>
             <tr id="cp3-low" data-comment-target><td>Under 15 V</td><td>That pack is flat or protecting itself. Use a charged one for the build.</td></tr>
             <tr id="cp3-spade-loose" data-comment-target><td>The spade falls out</td><td>Give the tab a slight bend along its length with pliers so it springs against the contact. It must touch the metal, not just sit in the plastic.</td></tr>
-            <tr id="cp3-no-fit" data-comment-target><td>The connector won't line up with the block</td><td>It's a different series (14.4 V or 40 V XGT). Send me a photo of it and of the battery's block.</td></tr>
+            <tr id="cp3-no-fit" data-comment-target><td>The yellow block won't line up with the battery's terminal block</td><td>Either the pack isn't an 18 V LXT pack, or the adapter is the tool-side kind (step 1.3). Send me a photo of the block and of the battery's terminal block.</td></tr>
           </tbody>
         </table></div>
         <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
@@ -436,6 +472,7 @@ ALL TESTS PASS</pre>
   <ol class="steps">
     <li id="s31" data-comment-target><div class="no"><span>3.1</span><input type="checkbox" id="chk-s31" data-step="s31" aria-label="Step 3.1 done"></div><div class="body">
       <h4>Clip on the antenna</h4>
+      <p class="you-need"><b>You need:</b> the XIAO and its antenna.</p>
       <ol>
         <li>Line the round plug up squarely over the U.FL socket.</li>
         <li>Press straight down with a fingertip until it clicks. Don't push at an angle; the socket tears off easily.</li>
@@ -537,28 +574,33 @@ T1 PASS</pre>
 <section id="p4">
   <p class="part">Part 4 · about 45 minutes</p>
   <h2>Wires and resistors on the XIAO</h2>
-  <p class="lead">The XIAO's edge pads are castellated: half-holes cut into the board edge, plated on the top, in the notch and on the underside. Each wire solders into its pad's notch; each resistor leg lies flat on the top of its pad. No headers. First a dry fit in the printed case, so the wires are cut to the right length.</p>
+  <p class="lead">The XIAO's edge pads are castellated: half-holes cut into the board edge, plated on the top, in the notch and on the underside. Each wire solders into its pad's notch; each resistor leg lies flat on the top of its pad. No headers. First a dry fit in the printed case, so the ribbon and the black wire are cut to the right length.</p>
   <div class="note caution">
     <p class="eyebrow">Before soldering</p>
     <p>Unplug USB, and keep the board well away from the battery. The shield is metal: every resistor leg that crosses it is sleeved. Leave the 5V pad (right side, 1st) and the two battery pads on the underside alone.</p>
   </div>
   <ol class="steps">
     <li id="s41" data-comment-target><div class="no"><span>4.1</span><input type="checkbox" id="chk-s41" data-step="s41" aria-label="Step 4.1 done"></div><div class="body">
-      <h4>Dry-fit the case and measure the wires</h4>
+      <h4>Dry-fit the case and measure the leads</h4>
+      <p class="you-need"><b>You need:</b> the printed case parts, the OTOTEC adapter (uncut), the bare XIAO, string or a paper strip, calipers.</p>
       <ol>
-        <li>Take the printed case from step 1.4. Press the charger connector into its pocket, contacts facing out, as the MakerWorld photos show.</li>
-        <li>Find where the ground spade leaves the case: the slot or gap beside the connector pocket (the photos show a metal tab there). Note it.</li>
+        <li>Press the yellow block into its pocket, open slot facing out, as the MakerWorld photos show.</li>
+        <li>Find where the case holds the ground spade: the slot beside the block's pocket, with the tab sticking out (the photos show a metal tab there).</li>
+        <li>Check the "−" on the block is at the end nearest that spade slot. If it isn't, stop and tell me: the case would map contact 2 to contact 6.</li>
         <li>Set the bare XIAO where the controller goes, USB socket at the case's cable opening.</li>
-        <li>Note which face of the case sits on the battery. The antenna will go on the opposite face, in Part 8.</li>
-        <li>With a piece of string or a strip of paper, measure the path from the XIAO's D1/D2 corner (left edge, 2nd and 3rd pads from the USB end) to the connector's back, and from its GND pad (right edge, 2nd) to the spade's exit. Add 2 cm to each for slack and stripping.</li>
+        <li>Note which face of the case sits on the battery. The antenna goes on the opposite face, in Part 8.</li>
+        <li>With string or a paper strip, measure the path from where the ribbon leaves the block to the XIAO's D1/D2 corner (left edge, 2nd and 3rd pads from the USB end). Add 3 cm: that's the ribbon length.</li>
+        <li>Measure from the XIAO's GND pad (right edge, 2nd) to the spade's exit. Add 2 cm: that's the black wire's length.</li>
+        <li>Push the XIAO gently away from the cable opening with a fingertip. Plugging in a USB-C cable pushes much harder than that.</li>
         <li>Take everything out again.</li>
       </ol>
-      <p>If the case isn't printed yet, cut each wire 7 cm; the extra folds away.</p>
-      <p class="done-when">you have two lengths: one for blue and yellow, one for black.</p>
+      <p><b>If the XIAO moved</b> even 1 mm, nothing behind it stops it, and every plug-in would shove it back. Measure the space it sits in with calipers and send me three numbers: its length (from the inside of the wall with the cable opening to the next wall behind the board), its width, and its depth to the lid less 2 mm for the wires under the board. I'll send a cradle STL with a solid wall behind the board. Print it before Part 8.</p>
+      <p class="done-when">you have the ribbon and black-wire lengths, and you know whether the XIAO can slide back.</p>
     </div></li>
     <li id="s42" data-comment-target><div class="no"><span>4.2</span><input type="checkbox" id="chk-s42" data-step="s42" aria-label="Step 4.2 done"></div><div class="body">
       <h4>Find the four pads and prove 3V3</h4>
-      <ol>
+      <p class="you-need"><b>You need:</b> the XIAO, the USB cable, the laptop, the meter.</p>
+<ol>
         <li>Board face up (the side with the metal shield), USB-C pointing away from you.</li>
         <li>Left edge, counting from the USB end: D0, <b>D1</b>, <b>D2</b>. Right edge: 5V, <b>GND</b>, <b>3V3</b>.</li>
         <li>Plug USB in. Meter on DC volts: black probe on the GND pad, red on the 3V3 pad. Then unplug USB.</li>
@@ -566,30 +608,57 @@ T1 PASS</pre>
       <p class="done-when">the meter read 3.2–3.4 V, so you have 3V3 and GND, not 5V.</p>
     </div></li>
     <li id="s43" data-comment-target><div class="no"><span>4.3</span><input type="checkbox" id="chk-s43" data-step="s43" aria-label="Step 4.3 done"></div><div class="body">
-      <h4>Solder the three wires into the notches</h4>
+      <h4>Cut the ribbon, find wires 2 and 6, solder D1, D2 and GND</h4>
+      <p class="you-need"><b>You need:</b> the XIAO, the OTOTEC adapter, about 10 cm of black wire, soldering iron, solder and flux, helping hands, flush cutters, wire stripper, meter with a sewing pin taped to one probe, marker, magnifier.</p>
       <ol>
-        <li>Cut blue, yellow and black to the lengths from step 4.1. Strip 3 mm at both ends and tin them.</li>
-        <li><span class="sw b"></span>Blue: lay one tinned end in the notch of the <b>D1</b> pad, the wire running away along the underside of the board towards the end opposite the USB socket. Solder it so the joint fills the notch.</li>
-        <li><span class="sw y"></span>Yellow: same in the <b>D2</b> notch.</li>
-        <li><span class="sw k"></span>Black: same in the <b>GND</b> notch.</li>
+        <li>Cut the ribbon at the length from step 4.1, measured from the yellow block. The white plug end goes in the bin.</li>
+        <li>Peel the six wires apart for 3 cm at the cut end. Strip 3 mm off each and tin them.</li>
+        <li>Meter on continuity. Tape a sewing pin to one probe so its point can touch a single contact. Push the pin into the block's slot onto <b>contact 2</b> (the second position from the "−" end) and touch the other probe to each stripped end in turn. Exactly one should beep: that's the data wire. Put one marker dot on its insulation.</li>
+        <li>Do the same for <b>contact 6</b> (sixth from the "−" end): two dots on that wire.</li>
+        <li><span class="sw b"></span>One-dot wire: turn the board face down. Lay the wire's tinned 3 mm flat on the underside of the <b>D1</b> pad, its tip just reaching the half-hole at the edge and the wire running along the underside towards the end opposite the USB socket. Solder it so the solder fills the half-hole (figure below).</li>
+        <li><span class="sw y"></span>Two-dot wire: the same in the <b>D2</b> notch.</li>
+        <li><span class="sw k"></span>Black: cut it to the length from step 4.1. Strip and tin 3 mm at <b>one end only</b> (step 5.2 strips the other end for the spade) and solder it on the underside of the <b>GND</b> pad the same way, running towards the end opposite the USB socket.</li>
+        <li>Fold the other four ribbon wires back along the ribbon, away from the board. Step 5.1 trims them.</li>
       </ol>
-      <p>D1 and D2 are neighbours 2.54 mm apart. Keep both joints inside their own notch, and check with a magnifier that no solder joins them.</p>
-      <p class="done-when">a gentle tug on each wire doesn't move it, and the blue and yellow joints don't touch.</p>
+      <p>If nothing beeps, push the pin further in: the contacts sit deep in the slot. If two wires beep, the pin is touching two contacts at once; move it to the middle of the one contact. D1 and D2 are neighbours 2.54 mm apart, so keep both joints inside their own pad and check with the magnifier that no solder joins them.</p>
+      <figure class="shot joint-fig" id="s43-fig" data-comment-target>
+        <svg viewBox="0 0 400 190" role="img" aria-label="Side view of one castellated pad: wire on the underside, resistor tip on top">
+          <text x="10" y="18" class="j-t">resistor leg (sleeved);</text>
+          <text x="10" y="32" class="j-t">bare tip lies on the pad's top</text>
+          <rect x="70" y="44" width="70" height="18" rx="6" class="j-res"/>
+          <line x1="140" y1="53" x2="300" y2="53" class="j-leg"/>
+          <rect x="60" y="70" width="250" height="18" class="j-board"/>
+          <rect x="276" y="64" width="34" height="6" class="j-pad"/><rect x="276" y="88" width="34" height="6" class="j-pad"/><rect x="304" y="64" width="6" height="30" class="j-pad"/>
+          <path d="M274 62 q30 -10 42 6 l0 22 q-12 16 -42 6 z" class="j-solder"/>
+          <line x1="40" y1="100" x2="300" y2="100" class="j-wire"/>
+          <line x1="10" y1="100" x2="240" y2="100" class="j-ins"/>
+          <text x="322" y="70" class="j-t">half-hole</text><text x="322" y="84" class="j-t">at the</text><text x="322" y="98" class="j-t">board edge</text>
+          <text x="10" y="130" class="j-t">ribbon wire: 3 mm tinned tip flat on the</text>
+          <text x="10" y="144" class="j-t">pad's underside, tip at the half-hole</text>
+          <text x="10" y="172" class="j-t">← towards the end opposite the USB socket</text>
+        </svg>
+        <figcaption>Side view of D1 (not to scale). Solder fills the half-hole and joins top and bottom.</figcaption>
+      </figure>
+      <p class="done-when">the one-dot wire is on D1, the two-dot wire on D2, black on GND, a gentle tug moves none of them, and the D1 and D2 joints don't touch.</p>
     </div></li>
     <li id="s44" data-comment-target><div class="no"><span>4.4</span><input type="checkbox" id="chk-s44" data-step="s44" aria-label="Step 4.4 done"></div><div class="body">
       <h4>Fit R1 from D1 to 3V3</h4>
+      <p class="you-need"><b>You need:</b> one 4.7 kΩ resistor, 2 mm heat-shrink, soldering iron, solder, flush cutters, small pliers, heat gun or lighter.</p>
       <ol>
-        <li>Cut two 1 cm pieces of 2 mm heat-shrink. With R1's legs still straight, slide one onto each leg and shrink them, leaving 3 mm of bare wire at each tip.</li>
-        <li>Board face up again. Bend the legs so the body lies on the middle of the shield, clear of the two small buttons beside the USB socket (<kbd>R</kbd> and <kbd>B</kbd>), and the bare tips lie flat on top of the <b>D1</b> pad and the <b>3V3</b> pad, pointing towards the board edge.</li>
-        <li>Solder each tip onto the top of its pad; the joint flows into the wire's joint below. Trim anything that sticks out past the board edge.</li>
+        <li>Board face up. Hold R1 with its body on the middle of the shield, clear of the two small buttons beside the USB socket (<kbd>R</kbd> and <kbd>B</kbd>), and bend its legs towards the <b>D1</b> pad and the <b>3V3</b> pad.</li>
+        <li>Trim each leg so it reaches 3 mm onto its pad, then straighten the legs again.</li>
+        <li>Cut two pieces of 2 mm heat-shrink, each long enough to run from the resistor body to 3 mm short of the leg's tip. Slide them on, push them against the body and shrink them.</li>
+        <li>Bend the legs back to the shape from the first line, so the bare tips lie flat on top of the D1 and 3V3 pads, pointing towards the board edge.</li>
+        <li>Solder each tip onto the top of its pad. On D1 the joint flows into the ribbon wire's joint on the underside; on 3V3 the tip is the only thing there for now.</li>
       </ol>
       <p class="done-when">R1 is soldered on D1 and 3V3, both buttons still press freely, and no bare metal touches the shield.</p>
     </div></li>
     <li id="s45" data-comment-target><div class="no"><span>4.5</span><input type="checkbox" id="chk-s45" data-step="s45" aria-label="Step 4.5 done"></div><div class="body">
       <h4>Fit R2 from D2 to 3V3, beside R1's leg</h4>
+      <p class="you-need"><b>You need:</b> the second 4.7 kΩ resistor, 2 mm heat-shrink, soldering iron, solder, flush cutters, small pliers, heat gun or lighter, magnifier.</p>
       <ol>
-        <li>Sleeve R2's legs the same way while they're straight.</li>
-        <li>Bend them so the body lies beside R1 on the shield, one tip flat on the <b>D2</b> pad and the other flat on the <b>3V3</b> pad <b>beside R1's tip</b>, not on top of it.</li>
+        <li>Size, trim and sleeve R2's legs the same way as R1's (step 4.4), with its body beside R1 and its legs reaching D2 and 3V3.</li>
+        <li>Lay the bare tips flat: one on the <b>D2</b> pad, the other on the <b>3V3</b> pad <b>beside R1's tip</b>, not on top of it.</li>
         <li>Solder the D2 tip. Then heat the 3V3 pad until both tips sit in one joint. Trim any overhang.</li>
       </ol>
       <p>The D2 tip sits right beside R1's D1 joint. Check with the magnifier that D1 and D2 are still separate.</p>
@@ -597,8 +666,9 @@ T1 PASS</pre>
     </div></li>
     <li id="s46" data-comment-target><div class="no"><span>4.6</span><input type="checkbox" id="chk-s46" data-step="s46" aria-label="Step 4.6 done"></div><div class="body">
       <h4>Upload T2</h4>
-      <ol>
-        <li>Keep the three loose wire ends apart. Nothing connects to a battery yet.</li>
+      <p class="you-need"><b>You need:</b> the soldered XIAO, the USB cable, the laptop.</p>
+<ol>
+        <li>Keep the black wire's free end away from the board. The yellow block stays off the battery.</li>
         <li>Plug in USB and upload <code>firmware\hw_tests\T2_pullups</code> (board XIAO_ESP32C3). Serial monitor 115200; press <kbd>R</kbd>.</li>
       </ol>
       <p>The test turns on each pin's weak internal pull-down. Only a real 4.7 kΩ pull-up can still hold the pin high against it, so a missing or dry joint shows as LOW. Then it drives each pin low in turn to check the other doesn't follow (a bridge).</p>
@@ -631,9 +701,9 @@ T2 PASS</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp6-d1-low" data-comment-target><td><code>T2 FAIL: D1 reads LOW</code></td><td>Unplug USB. Reflow R1's tips on D1 and 3V3 (step 4.4). Check the blue wire's other end isn't touching the black wire's end.</td></tr>
-            <tr id="cp6-d2-low" data-comment-target><td><code>T2 FAIL: D2 reads LOW</code></td><td>Unplug USB. Reflow R2's tips on D2 and 3V3 (step 4.5); on 3V3 both tips must be in the solder. Check the yellow wire's other end.</td></tr>
-            <tr id="cp6-short" data-comment-target><td><code>T2 FAIL: D1 and D2 are joined</code></td><td>Unplug USB. A bridge between the D1 and D2 joints, or the blue and yellow wire ends touching. Wick it off with solder braid and run T2 again.</td></tr>
+            <tr id="cp6-d1-low" data-comment-target><td><code>T2 FAIL: D1 reads LOW</code></td><td>Unplug USB. Reflow R1's tips on D1 and 3V3 (step 4.4). Check the black wire's free end isn't touching a pad or the D1 joint.</td></tr>
+            <tr id="cp6-d2-low" data-comment-target><td><code>T2 FAIL: D2 reads LOW</code></td><td>Unplug USB. Reflow R2's tips on D2 and 3V3 (step 4.5); on 3V3 both tips must be in the solder. Check the black wire's free end isn't touching the D2 joint.</td></tr>
+            <tr id="cp6-short" data-comment-target><td><code>T2 FAIL: D1 and D2 are joined</code></td><td>Unplug USB. A bridge between the D1 and D2 joints, or two of the peeled ribbon wires' bare ends touching. Wick off any bridge with solder braid, separate the wires, and run T2 again.</td></tr>
             <tr id="cp6-board-gone" data-comment-target><td>The COM port disappeared after soldering</td><td>A bridge to 5V or between 3V3 and GND. Unplug at once. Meter on continuity: 3V3 to GND must not beep, 3V3 to 5V must not beep. Find and remove the bridge.</td></tr>
           </tbody>
         </table></div>
@@ -645,22 +715,28 @@ T2 PASS</pre>
 
 <section id="p5">
   <p class="part">Part 5 · about 40 minutes</p>
-  <h2>The connector, the spade, and the first battery talk</h2>
-  <p class="lead">Blue to contact 2, yellow to contact 6, black to the spade. Then a continuity check, and T3 asks the battery for its ROM ID and cell voltages.</p>
+  <h2>The spade, a trial seat, and the first battery talk</h2>
+  <p class="lead">Insulate the four spare ribbon wires, put the spade on the black wire, try it on a pack without power, check continuity, then T3 asks the battery for its ROM ID and cell voltages.</p>
   <div class="note caution">
     <p class="eyebrow">Before you start</p>
-    <p>Unplug USB, and keep the battery off the bench until step 5.5.</p>
+    <p>Unplug USB, and keep the battery off the bench until step 5.3.</p>
   </div>
   <ol class="steps">
     <li id="s51" data-comment-target><div class="no"><span>5.1</span><input type="checkbox" id="chk-s51" data-step="s51" aria-label="Step 5.1 done"></div><div class="body">
-      <h4>Put sleeves on the wires first</h4>
+      <h4>Insulate the four spare ribbon wires and anchor the leads</h4>
+      <p class="you-need"><b>You need:</b> four 1 cm pieces of 2 mm heat-shrink, flush cutters, small pliers, heat gun or lighter, a 5 cm strip of Kapton or electrical tape.</p>
       <ol>
-        <li>Slide a 1 cm piece of 3 mm heat-shrink onto the blue wire and another onto the yellow wire, pushed well back from the free ends. They cover the connector joints in step 5.3.</li>
+        <li>Cut the four undotted wires at 2.5, 2, 1.5 and 1 cm from where they leave the ribbon, so their ends don't sit side by side.</li>
+        <li>Slide a heat-shrink piece over each cut end, leaving 5 mm hanging past it, and shrink it.</li>
+        <li>While each overhang is still warm, pinch it shut with the pliers.</li>
+        <li>Turn the XIAO face down. Lay the ribbon and the black wire flat along its underside, towards the end opposite the USB socket, and hold them there with one turn of tape round the board at that end, clear of the pads.</li>
       </ol>
-      <p class="done-when">two sleeves are on the wires, away from the ends.</p>
+      <p>These four still connect to contacts the battery uses for its own signals, so no bare copper may touch anything.</p>
+      <p class="done-when">no bare copper shows on the four spare wires, and a tug on the ribbon or black wire pulls on the tape, not on the joints.</p>
     </div></li>
     <li id="s52" data-comment-target><div class="no"><span>5.2</span><input type="checkbox" id="chk-s52" data-step="s52" aria-label="Step 5.2 done"></div><div class="body">
       <h4>Put the spade on the black wire</h4>
+      <p class="you-need"><b>You need:</b> one red male spade, crimper (or small pliers, soldering iron and solder), wire stripper.</p>
       <ol>
         <li>Strip 8 mm from the black wire's free end. 26 AWG is thinner than the red terminal's 22–18 AWG range, so fold the bare strands back on themselves to double them, then twist.</li>
         <li>Push the doubled strands into the red male spade's barrel until the insulation meets the barrel.</li>
@@ -670,22 +746,25 @@ T2 PASS</pre>
       <p class="done-when">a firm tug doesn't pull the wire out of the spade, and the tab still enters the minus slot far enough to touch the metal (step 2.1).</p>
     </div></li>
     <li id="s53" data-comment-target><div class="no"><span>5.3</span><input type="checkbox" id="chk-s53" data-step="s53" aria-label="Step 5.3 done"></div><div class="body">
-      <h4>Solder blue to contact 2 and yellow to contact 6</h4>
+      <h4>Trial seat on a pack, no power</h4>
+      <p class="you-need"><b>You need:</b> a charged pack, the wired Cellmate, USB unplugged.</p>
       <ol>
-        <li><span class="sw b"></span>Blue: wrap its tinned end round the tail of <b>contact 2</b> (dotted, second from the "−" end) and solder.</li>
-        <li><span class="sw y"></span>Yellow: same on the tail of <b>contact 6</b>.</li>
-        <li>Slide each wire's 3 mm heat-shrink down over its joint and shrink it.</li>
+        <li>Push the spade into the marked minus slot.</li>
+        <li>Press the yellow block onto the battery's terminal block, "−" end towards the minus slot.</li>
+        <li>Rest the XIAO on the bench beside the pack, never hanging from its leads. Look at the D1, D2 and GND joints: no lead should pull on them.</li>
+        <li>Take it off: the block, then the spade.</li>
       </ol>
-      <p>The tails are 2.54 mm apart. Contact 2's neighbours are 1 and 3, and contact 6's are 5 and 7: solder on any of those would join a line to a contact the battery uses for something else. Keep the joints small.</p>
-      <p class="done-when">both joints are covered and no solder reaches a neighbouring tail.</p>
+      <p>If the ribbon is tight, rest the XIAO closer to the block. A lead that tugs at a castellated joint will lift the pad.</p>
+      <p class="done-when">the block sits flat on the pack and both leads have slack.</p>
     </div></li>
     <li id="s54" data-comment-target><div class="no"><span>5.4</span><input type="checkbox" id="chk-s54" data-step="s54" aria-label="Step 5.4 done"></div><div class="body">
       <h4>Continuity check</h4>
+      <p class="you-need"><b>You need:</b> the meter, Cellmate off the battery, USB unplugged.</p>
       <ol>
         <li>Off the battery, USB unplugged. Meter on continuity (the beep setting).</li>
-        <li>Probe each pair in the checkpoint below. Touch the connector's contacts on the mating face, the side that will touch the battery.</li>
+        <li>Probe each pair in the checkpoint below. Push the probe into the yellow block's slot onto each contact, counting from the "−" end.</li>
       </ol>
-      <p class="done-when">all seven results match checkpoint 7.</p>
+      <p class="done-when">every row matches checkpoint 7.</p>
     </div></li>
   </ol>
 
@@ -701,9 +780,10 @@ T2 PASS</pre>
             <tr id="cp7-d2-c6" data-comment-target><td>XIAO D2 pad</td><td>contact 6</td><td>beep</td></tr>
             <tr id="cp7-gnd-spade" data-comment-target><td>XIAO GND pad</td><td>the spade</td><td>beep</td></tr>
             <tr id="cp7-c2-c1" data-comment-target><td>contact 2</td><td>contacts 1 and 3</td><td>silence</td></tr>
-            <tr id="cp7-c6-c5" data-comment-target><td>contact 6</td><td>contacts 5 and 7 (skip 7 if your connector has none)</td><td>silence</td></tr>
+            <tr id="cp7-c6-c5" data-comment-target><td>contact 6</td><td>contacts 5 and 7 (skip 7 if your block has none)</td><td>silence</td></tr>
             <tr id="cp7-c2-c6" data-comment-target><td>contact 2</td><td>contact 6</td><td>silence</td></tr>
             <tr id="cp7-spade-c2" data-comment-target><td>the spade</td><td>contacts 2 and 6</td><td>silence</td></tr>
+            <tr id="cp7-spares" data-comment-target><td>contacts 1, 3, 4 and 5</td><td>XIAO GND, D1 and D2 pads</td><td>silence</td></tr>
           </tbody>
         </table></div>
       </div>
@@ -712,8 +792,9 @@ T2 PASS</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp7-no-beep" data-comment-target><td>A "beep" pair is silent</td><td>A dry joint at one end. Reflow both ends of that wire (step 4.3 at the XIAO, step 5.3 or 5.2 at the far end).</td></tr>
-            <tr id="cp7-neighbour" data-comment-target><td>Contact 2 beeps to 1 or 3, or 6 to 5 or 7</td><td>A solder bridge at the connector's tails. Slit the heat-shrink, wick the bridge, re-sleeve.</td></tr>
+            <tr id="cp7-no-beep" data-comment-target><td>A "beep" pair is silent</td><td>For D1 or D2: a dry joint in the XIAO notch, or the wrong ribbon wire picked. Redo step 4.3's beep test, then reflow the joint. For the spade: redo the crimp (step 5.2).</td></tr>
+            <tr id="cp7-neighbour" data-comment-target><td>Contact 2 beeps to 1 or 3, or 6 to 5 or 7</td><td>A spare wire is touching a soldered joint at the XIAO, or solder bridges D1 or D2 to a spare's end. Re-sleeve the spare (step 5.1) or wick the bridge.</td></tr>
+            <tr id="cp7-two-contacts" data-comment-target><td>A pair beeps that shouldn't, but only sometimes</td><td>The probe is touching two contacts in the slot. Use the sewing pin from step 4.3 and centre it on one contact.</td></tr>
             <tr id="cp7-c2-c6-beep" data-comment-target><td>Contact 2 beeps to contact 6</td><td>The bridge is at the XIAO's D1 and D2 pads (steps 4.3 to 4.5). Run T2 again; it finds this too.</td></tr>
           </tbody>
         </table></div>
@@ -725,10 +806,11 @@ T2 PASS</pre>
   <ol class="steps">
     <li id="s55" data-comment-target><div class="no"><span>5.5</span><input type="checkbox" id="chk-s55" data-step="s55" aria-label="Step 5.5 done"></div><div class="body">
       <h4>Seat it on a battery and run T3</h4>
+      <p class="you-need"><b>You need:</b> a charged, unlocked pack, the meter, the USB cable, the laptop, a rubber band.</p>
       <ol>
         <li>Re-check the marked minus slot with the meter (step 2.1): black probe in it, red in the other, reading positive. This is the one mistake that kills the XIAO.</li>
         <li>Push the spade into the minus slot.</li>
-        <li>Press the connector onto the yellow block, "−" end towards the minus slot, and hold it there by hand (or with a rubber band round the pack).</li>
+        <li>Press the yellow block onto the battery's terminal block, "−" end towards the minus slot, and hold it there by hand (or with a rubber band round the pack).</li>
         <li>Plug in USB. Upload <code>firmware\hw_tests\T3_battery_link</code> (board XIAO_ESP32C3).</li>
         <li>Serial monitor 115200; press <kbd>R</kbd>. To run it again, press <kbd>R</kbd> again.</li>
       </ol>
@@ -766,10 +848,11 @@ T3 PASS</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp8-swapped" data-comment-target><td><code>T3 FAIL: the battery answers with the signal wires swapped</code></td><td>Your pack counts the other way. Unplug USB and take it off the battery. Cut both wires just behind the connector's sleeves, strip and tin them, slide on fresh 3 mm sleeves, and solder blue to the tail you marked 6 and yellow to the one marked 2. Run T3 again.</td></tr>
-            <tr id="cp8-no-answer" data-comment-target><td><code>T3 FAIL: no answer</code></td><td>In order: the spade isn't touching metal in the minus slot (push it further in); the connector isn't pressed flat onto the block; the pack is asleep (try a different pack, or press the pack's charge-level button once and run T3 again). If all three are fine, send me the output.</td></tr>
-            <tr id="cp8-held-low" data-comment-target><td><code>T3 FAIL: data line held LOW</code></td><td>The blue wire is on a contact that's tied to ground. Recheck step 2.2's count against the minus slot, and checkpoint 7.</td></tr>
-            <tr id="cp8-disagree" data-comment-target><td><code>two info reads did not agree</code> or <code>cell voltages did not</code></td><td>The link works but bits are getting lost. Press <kbd>R</kbd> to run it twice more. If it repeats, leave a comment with the output; the timing may need a tweak for your packs.</td></tr>
+            <tr id="cp8-swapped" data-comment-target><td><code>T3 FAIL: the battery answers with the signal wires swapped</code></td><td>Your pack counts the other way. Unplug USB and take it off the battery. Don't resolder: the resistor tips share those pads. Leave a comment saying T3 found the wires swapped, and I'll send firmware and test sketches with D1 and D2 swapped in software. Then run T3 again.</td></tr>
+            <tr id="cp8-no-answer" data-comment-target><td><code>T3 FAIL: no answer</code></td><td>In order: the spade isn't touching metal in the minus slot (push it further in); the yellow block isn't pressed flat onto the battery; the pack is asleep (try a different pack, or press the pack's charge-level button once and run T3 again). If all three are fine, send me the output.</td></tr>
+            <tr id="cp8-held-low" data-comment-target><td><code>T3 FAIL: data line held LOW</code></td><td>The wire on D1 goes to a contact that's tied to ground. Check the "−" from step 2.2 against the minus slot, redo step 4.3's beep test, and repeat checkpoint 7.</td></tr>
+            <tr id="cp8-disagree" data-comment-target><td><code>T3 FAIL: the battery is present but two info reads did not agree</code></td><td>The link works but bits are getting lost. Press <kbd>R</kbd> to run it twice more. If it repeats, leave a comment with the output; the timing may need a tweak for your packs.</td></tr>
+            <tr id="cp8-cells-unread" data-comment-target><td><code>T3 FAIL: info read fine but the cell voltages did not</code></td><td>The same, for the voltage read. Press <kbd>R</kbd> twice more; if it repeats, leave a comment with the output.</td></tr>
             <tr id="cp8-odd-volts" data-comment-target><td><code>T3 FAIL: a cell voltage is outside 2.0-4.4 V</code></td><td>Either the pack answers in a format I haven't seen, or a cell really is that low. Leave a comment with the whole output and the model on the label.</td></tr>
           </tbody>
         </table></div>
@@ -868,7 +951,7 @@ Type help for commands.</pre>
     <li id="s71" data-comment-target><div class="no"><span>7.1</span><input type="checkbox" id="chk-s71" data-step="s71" aria-label="Step 7.1 done"></div><div class="body">
       <h4>Read a pack on the phone</h4>
       <ol>
-        <li>Seat the healthy pack from Part 5: spade in the minus slot, connector pressed on.</li>
+        <li>Seat the healthy pack from Part 5: spade in the minus slot, yellow block pressed on.</li>
         <li>On the phone page, press <b>Read battery</b>. It takes about 3 seconds.</li>
         <li>Press <b>LED test on</b>: the pack's charge-level LEDs all light. Press <b>LED test off</b>.</li>
         <li>Write down the charge count, capacity, state and the five cell voltages.</li>
@@ -915,8 +998,8 @@ Type help for commands.</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp10-no-battery" data-comment-target><td><code>No battery answering</code></td><td>Same causes as checkpoint 8's "no answer". Reseat the spade and connector, then read again.</td></tr>
-            <tr id="cp10-stuck-low" data-comment-target><td><code>Data line is stuck low</code></td><td>Unseat the battery and read once: if it still says stuck low, the problem is at the XIAO (run T2, step 4.6). If not, the connector is on the wrong contact (checkpoint 7).</td></tr>
+            <tr id="cp10-no-battery" data-comment-target><td><code>No battery answering</code></td><td>Same causes as checkpoint 8's "no answer". Reseat the spade and the yellow block, then read again.</td></tr>
+            <tr id="cp10-stuck-low" data-comment-target><td><code>Data line is stuck low</code></td><td>Unseat the battery and read once: if it still says stuck low, the problem is at the XIAO (run T2, step 4.6). If not, a ribbon wire goes to the wrong contact (step 4.3's beep test and checkpoint 7).</td></tr>
             <tr id="cp10-volts-not-clean" data-comment-target><td><code>Info read, but voltages did not read cleanly twice in a row</code></td><td>The card shows the info but no cells. Read again twice. If it persists on one pack only, note the model and leave a comment.</td></tr>
             <tr id="cp10-capacity-wrong" data-comment-target><td>Capacity or charge count look absurd (0.0 Ah, 4095 cycles)</td><td>Do step 7.2 on this pack and comment with both tools' numbers. That's the decoding question this build exists to settle.</td></tr>
             <tr id="cp10-leds" data-comment-target><td>LED test does nothing, or <code>No answer from the battery</code></td><td>Some packs don't take the test command. Not a failure if the read worked; mention the model in a comment.</td></tr>
@@ -972,7 +1055,7 @@ Type help for commands.</pre>
     <li id="s73" data-comment-target><div class="no"><span>7.3</span><input type="checkbox" id="chk-s73" data-step="s73" aria-label="Step 7.3 done"></div><div class="body">
       <h4>Read every pack you own and name them</h4>
       <ol>
-        <li>Power Cellmate from any USB charger, or keep it on the laptop. Between packs: USB off, connector off, spade out; then spade, connector, USB on the next.</li>
+        <li>Power Cellmate from any USB charger, or keep it on the laptop. Between packs: USB off, yellow block off, spade out; then spade, yellow block, USB on the next.</li>
         <li>For each pack: seat Cellmate, press <b>Read battery</b>, move to the next.</li>
         <li>In <b>Your batteries</b>, press <b>Name</b> on each row and give it a name you'll recognise (where it lives, or what's written on it).</li>
       </ol>
@@ -1011,25 +1094,29 @@ Type help for commands.</pre>
 <section id="p8">
   <p class="part">Part 8 · about 30 minutes</p>
   <h2>Into the case</h2>
-  <p class="lead">The MakerWorld OBI enclosure was drawn around this charger connector. The XIAO (21 × 17.8 mm) is about the size of the ESP32-C3 Super Mini its author fitted with a small wedge, so it should sit in the same space. I couldn't open the files from here, so step 8.1 is a fit check before anything is closed.</p>
+  <p class="lead">The MakerWorld OBI enclosure was drawn around this yellow block. The XIAO (21 × 17.8 mm) is about the size of the ESP32-C3 Super Mini its author fitted with a small wedge, so it should sit in the same space. I couldn't open the files from here, so step 8.1 is a fit check before anything is closed.</p>
   <ol class="steps">
     <li id="s81" data-comment-target><div class="no"><span>8.1</span><input type="checkbox" id="chk-s81" data-step="s81" aria-label="Step 8.1 done"></div><div class="body">
-      <h4>Fit everything, nothing fixed yet</h4>
+      <h4>Fit everything and test the USB push, nothing fixed yet</h4>
+      <p class="you-need"><b>You need:</b> the printed case, the cradle STL print if step 4.1 called for one, the USB cable.</p>
       <ol>
-        <li>Take Cellmate off the battery (USB first, then the connector, then the spade).</li>
-        <li>Press the connector into its pocket, contacts facing out.</li>
-        <li>Feed the spade out through the exit you found in step 4.1.</li>
-        <li>Set the XIAO in its place, USB socket at the cable opening. Fold the wires into the space between, none crossing the connector's back.</li>
+        <li>Take Cellmate off the battery (USB first, then the block, then the spade).</li>
+        <li>Press the yellow block into its pocket, open slot facing out.</li>
+        <li>Seat the spade in the case's spade slot from step 4.1, tab sticking out beside the block.</li>
+        <li>Set the XIAO in its place (in the cradle, if you have one), USB socket at the cable opening. Fold the leads into the space between, none crossing the back of the block.</li>
+        <li>Wiggle the spade's tab. It must not move: the case holds it so it can only ever enter the minus slot.</li>
+        <li>Plug the USB cable in and pull it out three times, firmly, watching the board.</li>
         <li>Close the lid without forcing it.</li>
       </ol>
-      <p>If the XIAO slides about, measure the gap on each side with calipers (between the board's edge and the wall) and send me the numbers; I'll send a wedge STL. If the USB socket doesn't line up with the opening, measure how far off it is and send that too.</p>
-      <p class="done-when">everything fits, the lid closes, and the USB cable plugs in.</p>
+      <p><b>If the board moves when you plug in</b> and you haven't had a cradle yet, measure the three numbers from step 4.1 and send them to me; I'll send the cradle STL, with a solid wall behind the board. If the USB socket doesn't line up with the opening, measure how far off it is and send that too. If the spade's tab moves, say so: the cradle can capture it as well.</p>
+      <p class="done-when">the spade and block are held firm, three plug-ins don't move the board, the lid closes, and the cable plugs in cleanly.</p>
     </div></li>
     <li id="s82" data-comment-target><div class="no"><span>8.2</span><input type="checkbox" id="chk-s82" data-step="s82" aria-label="Step 8.2 done"></div><div class="body">
       <h4>Whole-system check, case open</h4>
-      <ol>
+      <p class="you-need"><b>You need:</b> a charged pack, the USB cable, the laptop, your phone.</p>
+<ol>
         <li>Lid off, everything in its final place, nothing glued. Lay the antenna loosely on the face that will be away from the battery (step 4.1).</li>
-        <li>Seat it on a pack (spade, connector, then USB) and go down checkpoint 13's list.</li>
+        <li>Seat it on a pack (spade, yellow block, then USB) and go down checkpoint 13's list.</li>
       </ol>
       <p class="done-when">every line of checkpoint 13 is true.</p>
     </div></li>
@@ -1045,7 +1132,7 @@ Type help for commands.</pre>
           <li><b>Signal:</b> type <code>status</code> in the serial monitor; the Wi-Fi line shows a signal better than −75 dBm. Note the number for checkpoint 14.</li>
           <li><b>Read:</b> three reads in a row all succeed, with the same charge count each time.</li>
           <li><b>LEDs:</b> LED test on lights the pack; off turns them off.</li>
-          <li><b>Reseat:</b> lift the connector off, read (says <code>No battery answering</code>), put it back, read (works).</li>
+          <li><b>Reseat:</b> USB out, lift it off the pack, USB in, read (says <code>No battery answering</code>); USB out, seat it, USB in, read (works).</li>
           <li><b>Second pack:</b> move to another pack and read; its row appears or updates in Your batteries.</li>
           <li><b>USB bridge:</b> with the serial monitor closed, OBI-1 still connects and reads (step 7.2).</li>
         </ul>
@@ -1056,7 +1143,7 @@ Type help for commands.</pre>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
             <tr id="cp13-weak-signal" data-comment-target><td>Signal −75 dBm or weaker</td><td>The antenna is folded against the board or near the pack. Lay it flat on the face away from the battery, as far from the XIAO's shield as its lead allows.</td></tr>
-            <tr id="cp13-reads-flaky" data-comment-target><td>Reads fail only once things are folded in</td><td>A wire is pulling the connector off the block, or the spade is lifting. Take it off the battery and unplug USB, re-route so the wires don't tug, and repeat checkpoint 7.</td></tr>
+            <tr id="cp13-reads-flaky" data-comment-target><td>Reads fail only once things are folded in</td><td>A lead is pulling the yellow block off the battery, or the spade is lifting. Take it off the battery and unplug USB, re-route so the wires don't tug, and repeat checkpoint 7.</td></tr>
           </tbody>
         </table></div>
         <p class="stuck">Stuck? Leave a comment on this checkpoint saying what the screen or serial monitor shows, and press <b>Send to Claude</b>.</p>
@@ -1067,11 +1154,12 @@ Type help for commands.</pre>
   <ol class="steps">
     <li id="s83" data-comment-target><div class="no"><span>8.3</span><input type="checkbox" id="chk-s83" data-step="s83" aria-label="Step 8.3 done"></div><div class="body">
       <h4>Close it up</h4>
+      <p class="you-need"><b>You need:</b> everything from step 8.1, the lid's fasteners as the design prints them.</p>
       <ol>
         <li>Off the battery, USB unplugged.</li>
         <li>Peel the antenna's backing and press it flat on the inside of the face away from the battery.</li>
-        <li>Seat the connector in its pocket first, then the XIAO (with the wedge, if you needed one), so the board isn't pushed past the connector.</li>
-        <li>Fold the wires so none crosses the connector's back, and feed the spade out.</li>
+        <li>Seat the yellow block in its pocket first, then the XIAO (in its cradle, if you needed one), so the board isn't pushed past the block.</li>
+        <li>Fold the leads so none crosses the back of the block, with the spade seated in its slot.</li>
         <li>Close the lid the way the design closes (snap or screws, as printed).</li>
       </ol>
       <p class="done-when">closed, with the USB cable plugging in cleanly.</p>
@@ -1085,6 +1173,7 @@ Type help for commands.</pre>
         <p class="cp-lbl">Pass when</p>
         <ul>
           <li>Seated on a pack, a read works from the phone.</li>
+          <li>Plugging the USB cable in doesn't move anything inside.</li>
           <li><code>status</code> shows a signal no more than 10 dBm weaker than the number you noted at checkpoint 13.</li>
         </ul>
       </div>
@@ -1093,7 +1182,7 @@ Type help for commands.</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp14-read-fails" data-comment-target><td>Worked open, fails closed</td><td>Closing pinched a wire or pushed the connector back in its pocket. Open it (off the battery, USB unplugged), repeat checkpoint 7, re-route.</td></tr>
+            <tr id="cp14-read-fails" data-comment-target><td>Worked open, fails closed</td><td>Closing pinched a lead or pushed the yellow block back in its pocket. Open it (off the battery, USB unplugged), repeat checkpoint 7, re-route.</td></tr>
             <tr id="cp14-signal-drop" data-comment-target><td>Signal more than 10 dBm weaker</td><td>The antenna ended up against the shield or the battery face. Move it.</td></tr>
           </tbody>
         </table></div>
@@ -1201,7 +1290,13 @@ Type help for commands.</pre>
     boxes.forEach(function (b) {
       var on = !!state.steps[b.getAttribute('data-step')];
       b.checked = on;
-      b.closest('li').classList.toggle('done', on);
+      var row = b.closest('li, tr'); if (row) row.classList.toggle('done', on);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tick-count]'), function (el) {
+      var pre = el.getAttribute('data-tick-count') + '-';
+      var mine = boxes.filter(function (b) { return b.getAttribute('data-step').indexOf(pre) === 0; });
+      var n = mine.filter(function (b) { return b.checked; }).length;
+      el.textContent = n + ' of ' + mine.length + ' ' + el.getAttribute('data-label');
     });
     var passed = 0, failed = 0;
     cps.forEach(function (cp) {

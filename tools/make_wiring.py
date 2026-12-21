@@ -12,7 +12,7 @@ a(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" he
 a(f'<rect width="{W}" height="{H}" fill="#ffffff"/>')
 a('<text x="30" y="36" font-size="22" font-weight="700" fill="#111">Cellmate wiring</text>')
 a('<text x="30" y="58" font-size="13" fill="#444">XIAO ESP32-C3 seen from the top (metal shield up), USB-C pointing up.</text>')
-a('<text x="30" y="76" font-size="13" fill="#444">Battery connector contacts are counted from the end nearest the battery\'s minus slot.</text>')
+a('<text x="30" y="76" font-size="13" fill="#444">Yellow block contacts are counted from the end nearest the battery\'s minus slot.</text>')
 
 # ---- battery side ----------------------------------------------------------------
 bx = 60
@@ -28,7 +28,7 @@ a(f'<text x="{bx+56}" y="176" font-size="11" fill="#333">spade</text>')
 cy0, step = 200, 44
 contacts = {}
 a(f'<rect x="{bx+150}" y="{cy0-22}" width="100" height="{step*7}" rx="6" fill="#f6b26b" stroke="#a0622a"/>')
-a(f'<text x="{bx+150}" y="{cy0-30}" font-size="12" fill="#333">charger connector</text>')
+a(f'<text x="{bx+150}" y="{cy0-30}" font-size="12" fill="#333">OTOTEC yellow block</text>')
 for i in range(1, 8):
     y = cy0 + (i - 1) * step
     contacts[i] = (bx + 250, y)
@@ -81,13 +81,13 @@ def wire(points, color, label, lx, ly):
     a(f'<text x="{lx}" y="{ly}" font-size="13" fill="{color}" font-weight="700">{label}</text>')
 
 c2, c6 = contacts[2], contacts[6]
-wire(f"{d1[0]},{d1[1]} 545,{d1[1]} 545,{c2[1]} {c2[0]},{c2[1]}", BLUE, "blue: D1 → contact 2", 340, c2[1]-10)
-wire(f"{d2[0]},{d2[1]} 520,{d2[1]} 520,{c6[1]} {c6[0]},{c6[1]}", YEL, "yellow: D2 → contact 6", 340, c6[1]-10)
+wire(f"{d1[0]},{d1[1]} 545,{d1[1]} 545,{c2[1]} {c2[0]},{c2[1]}", BLUE, "ribbon, 1 dot → D1", 316, c2[1]-10)
+wire(f"{d2[0]},{d2[1]} 520,{d2[1]} 520,{c6[1]} {c6[0]},{c6[1]}", YEL, "ribbon, 2 dots → D2", 316, c6[1]-10)
 g = pins["GND"]
 wire(f"{g[0]},{g[1]} 900,{g[1]} 900,96 {bx+70},96 {bx+70},120", BLK, "black: GND → spade in the minus slot", 420, 90)
 
 a(f'<text x="30" y="{H-34}" font-size="13" fill="#444">Each pad is a square with one wire on it, drawn in its real position: count XIAO pads from the USB end.</text>')
-a(f'<text x="30" y="{H-14}" font-size="13" fill="#444">No lines cross. Both resistors end on the one 3V3 pad, soldered side by side. Unused pads are dim.</text>')
+a(f'<text x="30" y="{H-14}" font-size="13" fill="#444">No lines cross. The ribbon wires are all white: blue and yellow here only tell them apart. Both resistors end on the one 3V3 pad.</text>')
 a('</svg>')
 svg = "\n".join(o)
 (ROOT / "docs").mkdir(exist_ok=True)

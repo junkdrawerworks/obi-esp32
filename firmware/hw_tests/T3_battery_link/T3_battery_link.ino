@@ -36,15 +36,15 @@ void setup() {
   pinMode(PIN_DATA, INPUT);
   bool idle = digitalRead(PIN_DATA);
   Serial.printf("Data line idle: %s\n", idle ? "HIGH" : "LOW");
-  if (!idle) { Serial.println("T3 FAIL: data line held LOW with the battery seated. Check the blue wire goes to contact 2, not the GND spade (step 5.3)."); return; }
+  if (!idle) { Serial.println("T3 FAIL: data line held LOW with the battery seated. Check the wire on D1 rings to contact 2, not to the GND spade (step 4.3)."); return; }
 
   bool normal = presenceOn(PIN_DATA, PIN_ENABLE);
   Serial.printf("Presence pulse (D1 data, D2 enable): %s\n", normal ? "yes" : "no");
   if (!normal) {
     bool swapped = presenceOn(PIN_ENABLE, PIN_DATA);
     Serial.printf("Presence pulse (wires swapped):      %s\n", swapped ? "yes" : "no");
-    if (swapped) { Serial.println("T3 FAIL: the battery answers with the signal wires swapped. Swap the blue and yellow wires at the connector (step 5.3)."); return; }
-    Serial.println("T3 FAIL: no answer. Check the GND spade is in the battery's minus slot, the connector is fully seated, and blue is on contact 2, yellow on contact 6 (steps 5.2-5.3).");
+    if (swapped) { Serial.println("T3 FAIL: the battery answers with the signal wires swapped. Swap the two ribbon wires on D1 and D2 (step 4.3)."); return; }
+    Serial.println("T3 FAIL: no answer. Check the GND spade is in the battery's minus slot, the yellow block is pressed flat, and the wires on D1 and D2 ring to contacts 2 and 6 (steps 4.3, 5.2 and 5.4).");
     return;
   }
 

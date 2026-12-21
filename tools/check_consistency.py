@@ -136,6 +136,17 @@ for i in range(1, len(cp_ids) + 1):
     if f'href="#cp{i}"' not in guide: errors.append(f"rail lamp missing for checkpoint {i}")
 if f"0 of {len(cp_ids)} checkpoints" not in guide: errors.append("rail count text is wrong")
 
+# tick lists: each counter's starting text matches the number of boxes it counts
+for m in re.finditer(r'data-tick-count="(\w+)" data-label="([^"]+)">(\d+) of (\d+) ', guide):
+    n = len(re.findall(r'data-step="%s-' % m.group(1), guide))
+    if int(m.group(4)) != n or m.group(3) != "0":
+        errors.append(f"tick counter {m.group(1)} says {m.group(3)} of {m.group(4)}, but there are {n} boxes")
+# every assembly step opens with a You need line
+for sid in ["s21", "s22", "s31", "s41", "s43", "s44", "s45", "s51", "s52", "s53", "s54", "s55", "s81", "s83"]:
+    m = re.search(r'<li id="%s".*?</h4>\s*<p class="you-need">' % sid, guide, re.S)
+    nxt = re.search(r'<li id="%s".*?</li>' % sid, guide, re.S)
+    if not m or not nxt or m.end() > nxt.end():
+        errors.append(f"step {sid} has no You need line after its heading")
 if errors:
     print("\n".join("FAIL " + e for e in errors))
     sys.exit(1)

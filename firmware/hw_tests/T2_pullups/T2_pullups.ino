@@ -34,8 +34,8 @@ void setup() {
   Serial.printf("D2 (enable): %s\n", d2 ? "HIGH - 4.7k pull-up present" : "LOW");
   bool apart = d1 && d2 && notShorted(PIN_DATA, PIN_ENABLE) && notShorted(PIN_ENABLE, PIN_DATA);
   Serial.printf("D1 to D2 short check: %s\n", apart ? "OK" : (d1 && d2 ? "SHORTED" : "skipped"));
-  if (!d1) { Serial.println("T2 FAIL: D1 reads LOW. R1 (D1 to 3V3) is missing or a joint is dry, or the blue wire touches GND (steps 4.3 and 4.4)."); return; }
-  if (!d2) { Serial.println("T2 FAIL: D2 reads LOW. R2 (D2 to 3V3) is missing or a joint is dry, or the yellow wire touches GND (steps 4.3 and 4.5)."); return; }
+  if (!d1) { Serial.println("T2 FAIL: D1 reads LOW. R1 (D1 to 3V3) is missing or a joint is dry, or the D1 ribbon wire touches GND (steps 4.3 and 4.4)."); return; }
+  if (!d2) { Serial.println("T2 FAIL: D2 reads LOW. R2 (D2 to 3V3) is missing or a joint is dry, or the D2 ribbon wire touches GND (steps 4.3 and 4.5)."); return; }
   if (!apart) { Serial.println("T2 FAIL: D1 and D2 are joined. Look for a solder bridge between the D1 and D2 pads or the two resistor legs (steps 4.3 to 4.5)."); return; }
   Serial.println("T2 PASS");
 }

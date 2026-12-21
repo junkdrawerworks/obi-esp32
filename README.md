@@ -1,6 +1,6 @@
 # Cellmate
 
-A Makita LXT 18V battery reader on a Seeed XIAO ESP32-C3. It clips onto a pack with a charger connector and a ground spade, and shows the pack on your phone: model, charge count, lock state, capacity, manufacturing date, all five cell voltages, the spread between them, and two temperatures. It remembers every pack it has read by ROM ID, so you can name your batteries and watch their cycle counts and cell balance over time. It can run the pack's LED test and clear its error lock, with a guard that refuses when the cells look unhealthy.
+A Makita LXT 18V battery reader on a Seeed XIAO ESP32-C3. It clips onto a pack with a pre-wired OTOTEC battery adapter and a ground spade, and shows the pack on your phone: model, charge count, lock state, capacity, manufacturing date, all five cell voltages, the spread between them, and two temperatures. It remembers every pack it has read by ROM ID, so you can name your batteries and watch their cycle counts and cell balance over time. It can run the pack's LED test and clear its error lock, with a guard that refuses when the cells look unhealthy.
 
 Cellmate is a rework of [appositeit/obi-esp32](https://github.com/appositeit/obi-esp32), itself a port of Martin Jansson's [Open Battery Information](https://github.com/mnh-jansson/open-battery-information). The USB port still speaks the upstream OBI bridge protocol, so the official [OBI-1 web tool](https://openbatteryinformation.github.io/obi.html) works with it too.
 
@@ -43,7 +43,7 @@ tools/                        build_all.sh, embed_web.py, make_wiring.py, build_
 ## Quick start
 
 1. Arduino IDE, board **XIAO_ESP32C3**, ESP32 core 3.x. No libraries to install.
-2. Wire it (guide Part 4–5): D1 → contact 2 (data), D2 → contact 6 (enable), each with 4.7 kΩ to 3V3; GND → spade in the battery's minus slot. Contacts are counted from the end nearest the minus slot.
+2. Wire it (guide Parts 4–5): the OTOTEC ribbon wires for contact 2 (data) and contact 6 (enable) to D1 and D2, found by continuity, each with 4.7 kΩ to 3V3; GND → spade in the battery's minus slot. Contacts are counted from the end nearest the minus slot.
 3. Upload `firmware/cellmate`. Join the `Cellmate-XXXX` hotspot (password `makita18v`), open `http://192.168.4.1`, pick your network.
 4. Open the IP it prints (or `http://cellmate.local`) and press **Read battery**.
 
@@ -51,9 +51,9 @@ Edit the page in `firmware/web/index.html`, then run `python3 tools/embed_web.py
 
 ## Status
 
-Verified here: Cellmate and all three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (main sketch also for the C3 Super Mini); the decoder passes 20 PC checks including two 20,000-vector comparisons with the official decoder; the phone page runs in demo mode with no console errors; the guide passes its consistency and browser checks.
+Verified here: Cellmate and all three test sketches compile against ESP32 core 3.3.12 for the XIAO ESP32-C3 (main sketch also for the C3 Super Mini); the decoder passes 21 PC checks including two 20,000-vector comparisons with the official decoder; the phone page runs in demo mode with no console errors; the guide passes its consistency and browser checks.
 
-**Not verified: nothing has run on real hardware yet.** The one-wire bit timings are unchanged from the upstream firmware; the critical-section wrapping, hotspot, history and guard are new. Contact numbering (2 = data, 6 = enable from the minus end) comes from two independent write-ups that agree; T3 detects swapped wires. The XIAO's fit in the MakerWorld case is unconfirmed.
+**Not verified: nothing has run on real hardware yet.** The one-wire bit timings are unchanged from the upstream firmware; the critical-section wrapping, hotspot, history and guard are new. Contact numbering (2 = data, 6 = enable from the minus end) comes from two independent write-ups that agree; T3 detects swapped wires. The XIAO's fit in the MakerWorld case, and whether it needs a USB-C backstop cradle, are unconfirmed.
 
 ## Licence
 

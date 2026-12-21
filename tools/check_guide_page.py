@@ -85,6 +85,12 @@ with sync_playwright() as p:
     if pg.get_attribute(".lamp[data-lamp='4']", "class").find("pass") < 0: errors.append("lamp didn't turn green")
     pg.check("#chk-s41")
     if "done" not in pg.get_attribute("#s41", "class"): errors.append("ticking a step didn't dim it")
+    if pg.text_content("[data-tick-count='pt']") != "0 of 11 parts in the project box": errors.append("parts count wrong at start: " + pg.text_content("[data-tick-count='pt']"))
+    pg.check("#chk-pt-xiao"); pg.check("#chk-pt-spade")
+    if pg.text_content("[data-tick-count='pt']") != "2 of 11 parts in the project box": errors.append("parts count didn't follow ticks")
+    if "done" not in (pg.get_attribute("#need-xiao", "class") or ""): errors.append("ticked part row didn't fade")
+    pg.check("#chk-pr-case")
+    if pg.text_content("[data-tick-count='pr']") != "1 of 2 prints done": errors.append("print count didn't follow ticks")
     ctx.close()
 
     # mocked runtime: stored marks load, two quick clicks make one write, Comment opens the composer

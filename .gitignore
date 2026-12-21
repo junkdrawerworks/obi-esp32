@@ -6,3 +6,4 @@
 
 # Local secrets (WiFi credentials)
 src/secrets.h
+guide/shots/

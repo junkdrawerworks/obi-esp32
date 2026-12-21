@@ -44,6 +44,10 @@ obi-esp32 used raw 36/37, 30, 29 and 26 for charge count, lock, status and capac
 
 ## Decisions
 
+- **Connector: OTOTEC pre-wired battery adapter** (BL1830, 6-pin, 15 cm ribbon), Dec 2026. Its ribbon replaces the blue and yellow wires of the October design, so nothing is soldered at 2.54 mm tails next to battery contacts. The ribbon order is unknown, so the guide finds the contact 2 and 6 wires with a continuity test (step 4.3) and marks them with one and two dots. The four spare wires are cut, staggered and sealed.
+- **No bus board.** One module and no shared lines except 3V3, which both pull-ups take straight from the XIAO's pad. Wires go straight to the castellated pads.
+- **USB-C backstop.** The XIAO's own USB-C is used through the case's opening, so something must stop the board sliding back when a cable goes in (20 to 40 N). The MakerWorld case was drawn for a Nano; if the XIAO can move, Mark sends the space's three dimensions and gets a cradle with a solid back wall (guide steps 4.1 and 8.1).
+
 - **XIAO ESP32-C3, not a Super Mini.** Mark owns several XIAO C3s; GPIO3/4 are D1/D2 on it, so the pin choice of the original port carries over. The same firmware builds for a Super Mini (pins printed 3 and 4).
 - **3.3 V pull-ups, no level shifter.** The upstream ESP32 setup, the obi-esp32 author's working build and done.land's hardware page all use 3.3 V; done.land calls 5 V level shifting unnecessary and risky for 3.3 V parts.
 - **Upstream bit timings unchanged.** Only the critical sections are new. Each bit slot (≤ 132 µs) runs with interrupts masked; gaps between slots are left interruptible, which only adds recovery time.
