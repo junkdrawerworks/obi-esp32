@@ -367,7 +367,7 @@ ALL TESTS PASS
         <li>Housing: supports on, <b>tree (auto)</b>, everywhere (not build plate only). It prints rim-down, so the floor is a roof over the box and needs the supports inside it.</li>
         <li>Cradle and lid: no supports.</li>
         <li>All three in one filament: PETG (or PETG-CF). 0.2 mm layers, 3 walls, 15% infill. A pack can come off a charger warm, and PLA softens sooner.</li>
-        <li>Pull the tree supports out of the housing with pliers, and check the small spade slot and the wire slot beside the hood are clear.</li>
+        <li>Pull the tree supports out of the housing with pliers, and check the small spade slot and the wire slot beside the hood are clear. The inside of the floor printed on supports: scrape off any nubs where the cradle sits (along the long wall opposite the slot side, and at the USB end), so the cradle sits flat.</li>
       </ol>
       <div class="tbl"><table>
         <thead><tr><th>Print</th><th>Material</th><th>Printer and settings</th></tr></thead>
@@ -595,11 +595,12 @@ T1 PASS</pre>
       <ol>
         <li>Cut the white plug off the ribbon, right where the wires enter it. That keeps all the ribbon's length; the plug won't fit through the case.</li>
         <li>From underneath, feed the ribbon's cut end up through the U-shaped slot beside the hood (its 20 × 4 mm bar; the block's two side arms go into its legs), and press the yellow block into the hood, contacts facing down, <b>"−" end towards the far wall</b>. The small 1 mm slot 6 mm past that end of the hood is the spade slot.</li>
-        <li>Drop the cradle in, flat side down: its pedestal against the USB wall, its long strut along the long wall opposite the slot side, ending at the far wall.</li>
-        <li>Set the bare XIAO on the pedestal, shield up: tilt it, slide its far edge under the cradle's hook, then lower the USB end between the wall and the low lip at the front of the pedestal, socket facing the oval opening. Its D0 to D6 edge is now next to the slot side, and its 5V/GND/3V3 edge next to the opposite wall.</li>
+        <li>Drop the cradle in, flat side down: its pedestal against the USB wall, its long strut pressed against the long wall opposite the slot side, ending at the far wall. It should sit flat with no rocking; if it rocks, scrape the support marks off the inside of the floor (step 1.4).</li>
+        <li>Set the bare XIAO on the pedestal, shield up: tilt it, slide its far edge under the cradle's hook, then lower the USB end onto the pedestal, socket facing the oval opening. The strip of board under the socket ends up just behind the USB wall. Its D0 to D6 edge is now next to the slot side, and its 5V/GND/3V3 edge next to the opposite wall.</li>
         <li>With string or a paper strip, measure from where the ribbon comes up through the wire slot, under the XIAO's slot-side edge, to its D1/D2 corner (2nd and 3rd pads from the USB end). Add 3 cm: that's the ribbon length.</li>
         <li>Measure from the XIAO's GND pad (opposite edge, 2nd from the USB end), along under that edge to the far end, then across to the spade slot. Add 4 cm for the spade's barrel and the bend at its top: that's the black wire's length.</li>
-        <li>Push the XIAO towards the far wall with a fingertip, then pull it back towards the USB wall. Neither way should it move more than a hair: the backstop is behind it and the lip in front.</li>
+        <li>Push the XIAO towards the far wall with a fingertip, then pull it back towards the USB wall. Neither way should it move more than a hair: the backstop is behind it, and in front the strip of board under the socket meets the wall.</li>
+        <li>Look through the opening from outside: the socket should sit in the middle of it, with a little room above and below. If it's off, measure by how much and tell me.</li>
         <li>Check the antenna's small round U.FL socket on the XIAO, near its far end, isn't under the hook. If it is, stop and tell me which corner it's on.</li>
         <li>Lift the XIAO and the cradle out. Leave the block in the hood with the ribbon through the slot from now on.</li>
       </ol>
@@ -607,8 +608,9 @@ T1 PASS</pre>
         <img src="data:image/png;base64,__CASE_PNG__" alt="Plan of the case looking down into the box: USB opening on the left wall, the cradle's pedestal under the XIAO, the backstop and hook behind its far edge, the strut along the long wall to the far wall, the U-shaped wire slot along the slot side with the block's arms in its legs, and the 1 mm spade slot near the far wall. Side cut: the XIAO on the cradle at the height of the USB opening, the lid post pressing on the backstop.">
         <figcaption>Drawn from the CAD. Left: looking into the box from above. The D0 to D6 edge of the XIAO (D1, D2 marked) is beside the wire slot; GND is on the edge beside the strut. Right: the cut through the USB socket with the lid on.</figcaption>
       </figure>
+      <p>For now the uncut ribbon sticks up out of the open box. Nothing goes out through the top: step 4.3 cuts the ribbon so it ends at the XIAO, and the lid closes over it. Only the USB cable leaves the case.</p>
       <p>From here to the end, the case hangs on the ribbon while you work on the XIAO. Rest it beside the board; don't let it pull on the joints.</p>
-      <p class="done-when">the block sits in the hood with its "−" end towards the spade slot, you have the two lengths, and the XIAO didn't move when pushed or pulled.</p>
+      <p class="done-when">the block sits in the hood with its "−" end towards the spade slot, you have the two lengths, the socket sits centred in the opening, and the XIAO didn't move when pushed or pulled.</p>
     </div></li>
     <li id="s42" data-comment-target><div class="no"><span>4.2</span><input type="checkbox" id="chk-s42" data-step="s42" aria-label="Step 4.2 done"></div><div class="body">
       <h4>Find the four pads and prove 3V3</h4>
@@ -1128,7 +1130,7 @@ Type help for commands.</pre>
         <li>Check the XIAO's far edge is under the cradle's hook and the socket faces the oval opening.</li>
         <li>Wiggle the spade's tab under the case. It must not move: the case holds it so it can only ever enter the minus slot.</li>
         <li>Press the lid on (lettering up, the gap in its lip over the wire slot; step 8.3), with the antenna still loose outside.</li>
-        <li>Plug the USB cable in and pull it out three times, firmly. Then take the lid off and check the XIAO is still against the lip, its far edge under the hook.</li>
+        <li>Plug the USB cable in and pull it out three times, firmly. Then take the lid off and check the XIAO is still flat on the pedestal, its far edge under the hook.</li>
       </ol>
       <p><b>If the board moves</b> when you plug in, or the plug won't go fully home, measure with calipers how far the board slid, or how far the plug's metal shell still shows outside the case, and send me the number; I'll send a new cradle.</p>
       <p class="done-when">the spade and block are held firm, three plug-ins don't move the board, and the plug goes fully home each time.</p>

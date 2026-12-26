@@ -49,9 +49,10 @@ STOP_X0 = PCB_X1 + 0.2                                          # backstop face
 STOP_T, STOP_W = 5.0, 7.0
 HOOK_OVER, HOOK_T, HOOK_GAP = 0.9, 1.2, 0.35   # gap allows for the unsupported hook sagging
 BASE_T = 1.5
-STRUT_Y = (4.0, 9.0); STRUT_H = 3.0; FAR_WALL_IN = 45.5   # joined to the backstop; the spade barrel starts at y 9.5
+STRUT_Y = (1.2, 9.0); STRUT_H = 3.0; FAR_WALL_IN = 45.5   # against the long wall (locates the cradle sideways); barrel starts at y 9.5
 PED_X = (1.2, 15.0); PED_W = 9.0     # reaches the USB wall, so the cradle can't slide towards it
-LIP_H = 5.6                          # front lip: stops the board being pulled towards the USB wall
+# No front lip: the XIAO's board runs on under the USB socket to its front (Mark's photo, 25 Dec), and that
+# strip's edge meets the wall below the opening when a plug is pulled. A lip there lifted the board.
 POST_W = (2.0, 4.0); POST_CLEAR = 0.2
 SPADE_X, SPADE_Y = 42.6, 12.3          # spade slot centre (slot x 42.2-43.0, y 8.4-16.2)
 BARREL_TOP = FLOOR_IN + 3.0            # barrel top above the floor face: 3.0 above the original rim, measured
@@ -124,7 +125,6 @@ def build():
     hook_top = PED + X_PCB_T + HOOK_GAP + HOOK_T
     parts = [
         box(*PED_X, *y_ped, zf(PED), zf(0)),                                    # pedestal
-        box(PED_X[0], PCB_X0 - 0.2, *y_ped, zf(LIP_H), zf(0)),                 # front lip, in front of the PCB edge
         box(PED_X[1] - 0.5, STOP_X0, YC - 2.0, YC + 2.0, zf(BASE_T), zf(0)),    # bridge (clear of the block arm slot at y>=13)
         box(STOP_X0, STOP_X0 + STOP_T, STRUT_Y[0], y_stop[1], zf(BASE_T), zf(0)),  # backstop foot
         box(STOP_X0, STOP_X0 + STOP_T, *y_stop, zf(hook_top), zf(0)),           # backstop
@@ -134,6 +134,7 @@ def build():
     C = parts[0]
     for p in parts[1:]:
         C = C + p
+    C = C - box(FAR_WALL_IN - 2.4, FAR_WALL_IN + 1, 0, STRUT_Y[0] + 2.2, zf(2.4), zf(-1))   # inner corner fillet at the far wall
     C_in_frame = C.translate([0, 0, RAISE])
 
     # ---- lid post: lid sits on the raised rim; in lid print frame z grows into the box ------------
@@ -155,6 +156,8 @@ def build():
     plug = box(-8, PCB_X0 - X_USB_OUT, YC - 4.2, YC + 4.2,
                zf(USB_C_ABOVE_FLOOR + 1.3), zf(USB_C_ABOVE_FLOOR - 1.3))
     shield = box(PCB_X0 + 4, PCB_X1 - 2, YC - 6.5, YC + 6.5, zf(PED + X_PCB_T + 3.0), zf(PED + X_PCB_T))
+    tongue = box(PCB_X0 - X_USB_OUT, PCB_X0, YC - X_USB_W / 2, YC + X_USB_W / 2, zf(PED + X_PCB_T), zf(PED))   # board under the socket
+    pcb = pcb + tongue
     xiao = (pcb + usb + shield).translate([0, 0, RAISE])
     arms = None
     for x0, x1 in ARM_LEGS:
@@ -206,9 +209,12 @@ def checks(H, C_f, lid_f, xiao, plug, info):
     v = inter(xiao.translate([0.35, 0, 0]), C_f)
     print(f"  XIAO pushed 0.35 mm  overlap {v:.3f} mm^3 (must be > 0)")
     if v <= 0: errs.append("backstop does not stop the board")
-    v = inter(xiao.translate([-0.35, 0, 0]), C_f)
-    print(f"  XIAO pulled 0.35 mm  overlap {v:.3f} mm^3 (front lip, must be > 0)")
+    v = inter(xiao.translate([-0.35, 0, 0]), H)
+    print(f"  XIAO pulled 0.35 mm  overlap {v:.3f} mm^3 (board under the socket meets the wall, must be > 0)")
     if v <= 0: errs.append("nothing stops the board being pulled towards the USB wall")
+    v = inter(C_f.translate([0, -0.3, 0]), H)
+    print(f"  cradle slid 0.3 mm to the wall {v:.3f} mm^3 (strut on the wall, must be > 0)")
+    if v <= 0: errs.append("cradle can drift sideways")
     v = inter(xiao.translate([0, 0, -0.5]), C_f)   # lifting the board in use = -z in print frame? up in use is -z
     print(f"  XIAO lifted 0.5 mm   overlap {v:.3f} mm^3 (hook, must be > 0)")
     if v <= 0: errs.append("hook does not hold the board down")
