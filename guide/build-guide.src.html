@@ -623,19 +623,19 @@ T1 PASS</pre>
       <p class="done-when">the meter read 3.2–3.4 V, so you have 3V3 and GND, not 5V.</p>
     </div></li>
     <li id="s43" data-comment-target><div class="no"><span>4.3</span><input type="checkbox" id="chk-s43" data-step="s43" aria-label="Step 4.3 done"></div><div class="body">
-      <h4>Cut the ribbon to length, find wires 2 and 6, solder D1, D2 and GND</h4>
+      <h4>Cut the ribbon to length, mark wires 2 and 6, solder D1, D2 and GND</h4>
       <p class="you-need"><b>You need:</b> the XIAO, the housing with the block in its hood (step 4.1), about 12 cm of black wire, soldering iron, solder and flux, helping hands, flush cutters, wire stripper, meter with a sewing pin taped to one probe (a strip of the tape), marker, magnifier.</p>
       <ol>
         <li>Cut the ribbon at the length from step 4.1, measured from where it comes up through the wire slot.</li>
+        <li>Follow the ribbon from the block. Each wire comes straight off its own contact, in order, and the ribbon keeps them in that order as long as it isn't peeled apart. The wire at the block's "−" end (towards the far wall) is wire 1. Put one marker dot on <b>wire 2</b>, the second from that edge, and two dots on <b>wire 6</b>, the edge wire at the other side. Mark them a few centimetres from the cut end, before you peel anything.</li>
         <li>Peel the six wires apart for 3 cm at the cut end. Strip 3 mm off each and tin them.</li>
-        <li>Meter on continuity. Tape a sewing pin to one probe so its point can touch a single contact. Turn the housing over so the block's contacts face you in the hood. Push the pin into the block's slot onto <b>contact 2</b> (the second position from the "−" end) and touch the other probe to each stripped end in turn. Exactly one should beep: that's the data wire. Put one marker dot on its insulation.</li>
-        <li>Do the same for <b>contact 6</b> (sixth from the "−" end): two dots on that wire.</li>
+        <li>Confirm with two beeps. Meter on continuity, a sewing pin taped to one probe so its point touches a single contact. Turn the housing over so the block's contacts face you in the hood. Pin on <b>contact 2</b> (second position from the "−" end), other probe on the one-dot wire: beep. Pin on <b>contact 6</b>, other probe on the two-dot wire: beep. If either is silent, try the wires next to it until one beeps, and move the dots to that one.</li>
         <li><span class="sw b"></span>One-dot wire: turn the board face down. Lay the wire's tinned 3 mm flat on the underside of the <b>D1</b> pad, its tip just reaching the half-hole at the edge and the wire running along the underside towards the end opposite the USB socket. Solder it so the solder fills the half-hole (figure below).</li>
         <li><span class="sw y"></span>Two-dot wire: the same in the <b>D2</b> notch.</li>
         <li><span class="sw k"></span>Black: cut it to the length from step 4.1. Strip and tin 3 mm at <b>one end only</b> (step 5.2 strips the other end for the spade) and solder it on the underside of the <b>GND</b> pad the same way, running towards the end opposite the USB socket.</li>
         <li>Fold the other four ribbon wires back along the ribbon, away from the board. Step 5.1 trims them.</li>
       </ol>
-      <p>If nothing beeps, push the pin further in: the contacts sit deep in the slot. If two wires beep, the pin is touching two contacts at once; move it to the middle of the one contact. D1 and D2 are neighbours 2.54 mm apart, so keep both joints inside their own pad and check with the magnifier that no solder joins them.</p>
+      <p>If nothing beeps on any wire, push the pin further in: the contacts sit deep in the slot. D1 and D2 are neighbours 2.54 mm apart, so keep both joints inside their own pad and check with the magnifier that no solder joins them.</p>
       <figure class="shot joint-fig" id="s43-fig" data-comment-target>
         <svg viewBox="0 0 400 190" role="img" aria-label="Side view of one castellated pad: wire on the underside, resistor tip on top">
           <text x="10" y="18" class="j-t">resistor leg (sleeved);</text>
@@ -831,7 +831,7 @@ T2 PASS</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp7-no-beep" data-comment-target><td>A "beep" pair is silent</td><td>For D1 or D2: a dry joint in the XIAO notch, or the wrong ribbon wire picked. Redo step 4.3's beep test, then reflow the joint. For the spade: reflow the solder in its barrel, or redo it on the spare spade (step 5.2).</td></tr>
+            <tr id="cp7-no-beep" data-comment-target><td>A "beep" pair is silent</td><td>For D1 or D2: a dry joint in the XIAO notch, or the wrong ribbon wire picked. Redo step 4.3's two-beep check, then reflow the joint. For the spade: reflow the solder in its barrel, or redo it on the spare spade (step 5.2).</td></tr>
             <tr id="cp7-neighbour" data-comment-target><td>Contact 2 beeps to 1 or 3, or 6 to 5 or 7</td><td>A spare wire is touching a soldered joint at the XIAO, or solder bridges D1 or D2 to a spare's end. Re-sleeve the spare (step 5.1) or wick the bridge.</td></tr>
             <tr id="cp7-two-contacts" data-comment-target><td>A pair beeps that shouldn't, but only sometimes</td><td>The probe is touching two contacts in the slot. Use the sewing pin from step 4.3 and centre it on one contact.</td></tr>
             <tr id="cp7-c2-c6-beep" data-comment-target><td>Contact 2 beeps to contact 6</td><td>The bridge is at the XIAO's D1 and D2 pads (steps 4.3 to 4.5). Run T2 again; it finds this too.</td></tr>
@@ -888,7 +888,7 @@ T3 PASS</pre>
           <tbody>
             <tr id="cp8-swapped" data-comment-target><td><code>T3 FAIL: the battery answers with the signal wires swapped</code></td><td>Your pack counts the other way. Unplug USB and take it off the battery. Don't resolder: the resistor tips share those pads. Leave a comment saying T3 found the wires swapped, and I'll send firmware and test sketches with D1 and D2 swapped in software. Then run T3 again.</td></tr>
             <tr id="cp8-no-answer" data-comment-target><td><code>T3 FAIL: no answer</code></td><td>In order: the case isn't fully home on the pack (press it down until it sits flat), or the spade has ridden up (its barrel must sit on the floor of its slot); the pack is asleep (try a different pack, or press the pack's charge-level button once and run T3 again). If all three are fine, send me the output.</td></tr>
-            <tr id="cp8-held-low" data-comment-target><td><code>T3 FAIL: data line held LOW</code></td><td>The wire on D1 goes to a contact that's tied to ground. Check the "−" from step 2.2 against the minus slot and that the block's "−" end is at the far wall (step 4.1), redo step 4.3's beep test, and repeat checkpoint 7.</td></tr>
+            <tr id="cp8-held-low" data-comment-target><td><code>T3 FAIL: data line held LOW</code></td><td>The wire on D1 goes to a contact that's tied to ground. Check the "−" from step 2.2 against the minus slot and that the block's "−" end is at the far wall (step 4.1), redo step 4.3's two-beep check, and repeat checkpoint 7.</td></tr>
             <tr id="cp8-disagree" data-comment-target><td><code>T3 FAIL: the battery is present but two info reads did not agree</code></td><td>The link works but bits are getting lost. Press <kbd>R</kbd> to run it twice more. If it repeats, leave a comment with the output; the timing may need a tweak for your packs.</td></tr>
             <tr id="cp8-cells-unread" data-comment-target><td><code>T3 FAIL: info read fine but the cell voltages did not</code></td><td>The same, for the voltage read. Press <kbd>R</kbd> twice more; if it repeats, leave a comment with the output.</td></tr>
             <tr id="cp8-odd-volts" data-comment-target><td><code>T3 FAIL: a cell voltage is outside 2.0-4.4 V</code></td><td>Either the pack answers in a format I haven't seen, or a cell really is that low. Leave a comment with the whole output and the model on the label.</td></tr>
@@ -1046,7 +1046,7 @@ Type help for commands.</pre>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
             <tr id="cp10-no-battery" data-comment-target><td><code>No battery answering</code></td><td>Same causes as checkpoint 8's "no answer". Take the case off, seat it again, then read again.</td></tr>
-            <tr id="cp10-stuck-low" data-comment-target><td><code>Data line is stuck low</code></td><td>Unseat the battery and read once: if it still says stuck low, the problem is at the XIAO (run T2, step 4.6). If not, a ribbon wire goes to the wrong contact (step 4.3's beep test and checkpoint 7).</td></tr>
+            <tr id="cp10-stuck-low" data-comment-target><td><code>Data line is stuck low</code></td><td>Unseat the battery and read once: if it still says stuck low, the problem is at the XIAO (run T2, step 4.6). If not, a ribbon wire goes to the wrong contact (step 4.3's two-beep check and checkpoint 7).</td></tr>
             <tr id="cp10-volts-not-clean" data-comment-target><td><code>Info read, but voltages did not read cleanly twice in a row</code></td><td>The card shows the info but no cells. Read again twice. If it persists on one pack only, note the model and leave a comment.</td></tr>
             <tr id="cp10-capacity-wrong" data-comment-target><td>Capacity or charge count look absurd (0.0 Ah, 4095 cycles)</td><td>Do step 7.2 on this pack and comment with both tools' numbers. That's the decoding question this build exists to settle.</td></tr>
             <tr id="cp10-leds" data-comment-target><td>LED test does nothing, or <code>No answer from the battery</code></td><td>Some packs don't take the test command. Not a failure if the read worked; mention the model in a comment.</td></tr>
