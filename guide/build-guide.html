@@ -99,7 +99,7 @@ tr.done td{opacity:.55}
 .joint-fig svg{width:100%;height:auto;display:block;background:var(--surface);border:1px solid var(--rule);border-radius:3px}
 .j-board{fill:#2B5C3A}.j-pad{fill:#C9A227}.j-res{fill:#E9D3A9;stroke:#8A5A2B;stroke-width:2}
 .j-leg{stroke:#8C8C8C;stroke-width:3}.j-wire{stroke:#9AA0A6;stroke-width:3}.j-ins{stroke:var(--muted);stroke-width:7;stroke-linecap:round;opacity:.45}
-.j-solder{fill:#B8BEC4;stroke:#7D848A;stroke-width:1.5}.j-t{font:12px var(--mono);fill:var(--ink)}
+.j-solder{fill:#B8BEC4;stroke:#7D848A;stroke-width:1.5}.j-blackwire{stroke:var(--ink);stroke-width:5}.j-t{font:12px var(--mono);fill:var(--ink)}
 .done-when::before{content:"Done when: ";font-weight:600}
 
 /* ---- checkpoints ---- */
@@ -216,9 +216,9 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
       <tr id="need-antenna" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-antenna" data-step="pt-antenna" aria-label="In the project box: XIAO's stick-on Wi-Fi antenna"><span>XIAO's stick-on Wi-Fi antenna</span></label></td><td><span class="tag check">Check</span></td><td class="m">came in the XIAO's bag</td><td>A flat rectangle on a thin lead ending in a tiny round U.FL plug. The C3 has no antenna on the board, so it's needed.</td></tr>
       <tr id="need-resistors" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-resistors" data-step="pt-resistors" aria-label="In the project box: 4.7 kΩ resistor × 2"><span>4.7 kΩ resistor × 2</span></label></td><td><span class="tag have">Have</span></td><td class="m">bulk kit</td><td>From the blue metal-film kit: bands yellow, violet, black, brown, then a gap and brown. Step 1.2 measures them.</td></tr>
       <tr id="need-connector" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-connector" data-step="pt-connector" aria-label="In the project box: OTOTEC battery adapter, BL1830, 6-pin, 15 cm"><span>OTOTEC battery adapter, BL1830, 6-pin, 15 cm</span></label></td><td><span class="tag have">Have</span></td><td class="m">Amazon two-pack (14 Dec)</td><td>A yellow block that takes the battery's terminal block, pre-wired with a ribbon of six white wires to a white 6-pin 2.5 mm plug. The plug gets cut off. Not a tool-side adapter (flat metal blades sticking out of the block), not the bare version with solder pins on the back, and not a 40 V XGT part. Use one; keep the other as a spare.</td></tr>
-      <tr id="need-spade" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-spade" data-step="pt-spade" aria-label="In the project box: Male spade terminal (tab) × 2"><span>Male spade terminal (tab) × 2</span></label></td><td><span class="tag check">Check</span></td><td class="m">bulk kit: spade connectors</td><td>A <b>male spade with a bare tab</b>, 6.3 × 0.8 mm (0.250 × 0.032 in), barrel for 22–18 AWG (red): either <b>vinyl-insulated</b> (a sleeve over the barrel only) or <b>uninsulated</b>. <b>Not a fully insulated male</b>, whose tab sits inside a nylon shroud and can't touch anything: the TICONN nylon kit's males are that kind, and the AIRIC reds are all female. If you have only TICONN males, see step 2.1 for cutting the shroud off. Step 2.1 test-fits one in the battery's minus slot; the second covers a redone crimp (step 5.2).</td></tr>
+      <tr id="need-spade" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-spade" data-step="pt-spade" aria-label="In the project box: Male spade terminal (tab) × 2"><span>Male spade terminal (tab) × 2</span></label></td><td><span class="tag check">Check</span></td><td class="m">bulk kit: spade connectors</td><td>A <b>male spade with a bare tab</b>, 6.3 × 0.8 mm (0.250 × 0.032 in), barrel for 22–18 AWG (red): either <b>vinyl-insulated</b> (a sleeve over the barrel only) or <b>uninsulated</b>. <b>Not a fully insulated male</b>, whose tab sits inside a nylon shroud and can't touch anything: the TICONN nylon kit's males are that kind, and the AIRIC reds are all female. If you have only TICONN males, see step 2.1 for cutting the shroud off. Step 2.1 test-fits one in the battery's minus slot; the second is a spare in case step 5.2 goes wrong.</td></tr>
       <tr id="need-wire" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-wire" data-step="pt-wire" aria-label="In the project box: Hookup wire, 26 AWG stranded, black"><span>Hookup wire, 26 AWG stranded, black</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 12 cm of <span class="sw k"></span>black for ground; step 4.1 sets the length. Silicone-insulated folds best in a small case. 24–28 AWG is fine.</td></tr>
-      <tr id="need-heatshrink" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-heatshrink" data-step="pt-heatshrink" aria-label="In the project box: Heat-shrink, 2 mm"><span>Heat-shrink, 2 mm</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 10 cm: four pieces for the resistor legs, cut to length in steps 4.4 and 4.5 (about 1 cm each), and four 1 cm pieces for the spare ribbon wires' cut ends (step 5.1). For an <b>uninsulated</b> spade, also 2 cm of 5 or 6 mm heat-shrink over its crimp (step 5.2); a vinyl-insulated spade needs none.</td></tr>
+      <tr id="need-heatshrink" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-heatshrink" data-step="pt-heatshrink" aria-label="In the project box: Heat-shrink, 2 mm"><span>Heat-shrink, 2 mm</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>About 10 cm: four pieces for the resistor legs, cut to length in steps 4.4 and 4.5 (about 1 cm each), and four 1 cm pieces for the spare ribbon wires' cut ends (step 5.1). Also 2 cm of 5 or 6 mm heat-shrink over the spade's soldered barrel (step 5.2).</td></tr>
       <tr id="need-usb" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-usb" data-step="pt-usb" aria-label="In the project box: USB-C data cable"><span>USB-C data cable</span></label></td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Laptop for building. In use, any USB charger or power bank powers it.</td></tr>
       <tr id="need-battery" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-battery" data-step="pt-battery" aria-label="In the project box: A charged Makita 18V pack"><span>A charged Makita 18V pack</span></label></td><td><span class="tag have">Have</span></td><td class="m">—</td><td>Any BL18xx. Use a healthy, unlocked one for the first test so a failure can only be the wiring.</td></tr>
       <tr id="need-tape" data-comment-target><td><label class="tick"><input type="checkbox" id="chk-pt-tape" data-step="pt-tape" aria-label="In the project box: Kapton or electrical tape, sewing pin, rubber band"><span>Kapton or electrical tape, a sewing pin, a rubber band</span></label></td><td><span class="tag check">Check</span></td><td class="m">—</td><td>Tape anchors the leads (step 5.1). The pin goes on a meter probe to touch one contact at a time (step 4.3). The rubber band holds the case on the pack for T3 (step 5.5).</td></tr>
@@ -229,7 +229,7 @@ figure.shot pre{margin:0;font-size:12px;background:#0F1417;color:#D8E2DC;border-
   <p>Tick each part as it goes from Parts Bin into the project box.</p>
 
   <h3>Tools</h3>
-  <p>Soldering iron, solder and flux, solder wick (braid), a magnifier or loupe, flush cutters, wire stripper, multimeter (continuity, DC volts, ohms), crimper or small pliers for the spade, heat gun or lighter for heat-shrink, a fine marker or paint pen, string or a paper strip for measuring wire runs, a hobby knife (step 2.1, only for a shrouded TICONN male), and calipers (step 8.1, if the board moves). Helping hands or tape to hold the XIAO while soldering.</p>
+  <p>Soldering iron, solder and flux, solder wick (braid), a magnifier or loupe, flush cutters, wire stripper, multimeter (continuity, DC volts, ohms), heat gun or lighter for heat-shrink, a fine marker or paint pen, string or a paper strip for measuring wire runs, a hobby knife (step 2.1, only for a shrouded TICONN male), and calipers (step 8.1, if the board moves). Helping hands or tape to hold the XIAO while soldering.</p>
 
   <h3>The wiring</h3>
   <p>Two ribbon wires, one black wire and two resistors. Nothing touches the battery's plus terminal, and Cellmate takes no power from the pack. The ribbon's wires are all white, so step 4.3 marks them with one and two dots.</p>
@@ -751,16 +751,37 @@ T2 PASS</pre>
     </div></li>
     <li id="s52" data-comment-target><div class="no"><span>5.2</span><input type="checkbox" id="chk-s52" data-step="s52" aria-label="Step 5.2 done"></div><div class="body">
       <h4>Put the spade on the black wire and into the case</h4>
-      <p class="you-need"><b>You need:</b> the male spade from step 2.1, crimper (or small pliers, soldering iron and solder), wire stripper; for an uninsulated barrel, 2 cm of 5 or 6 mm heat-shrink and a heat gun or lighter.</p>
+      <p class="you-need"><b>You need:</b> the male spade from step 2.1, flush cutters or a hobby knife, wire stripper, soldering iron, solder and flux, helping hands, 2 cm of 5 or 6 mm heat-shrink, heat gun or lighter, a new spade if the first is damaged.</p>
+      <p>Solder the wire into the barrel rather than crimping it. The barrel is sized for 22 to 16 AWG, and 26 AWG wire, even doubled, is too thin for a crimp to grip; a soldered barrel holds and conducts at least as well.</p>
       <ol>
-        <li>Strip 8 mm from the black wire's free end. 26 AWG is thinner than the terminal's 22–18 AWG range, so fold the bare strands back on themselves to double them, then twist.</li>
-        <li>If the barrel is uninsulated, slide the heat-shrink onto the wire first. Push the doubled strands into the spade's barrel until the insulation meets the barrel.</li>
-        <li>Crimp it: a vinyl-insulated barrel on the crimper's red (22–18 AWG) insulated-terminal jaw, a bare barrel on the non-insulated 22–18 jaw. With no crimper, tin the doubled strands with solder first, then squeeze the barrel hard with pliers, twice.</li>
-        <li>Bare barrel only: slide the heat-shrink up over the barrel, stopping where the tab starts, and shrink it.</li>
-        <li>Tug test. If it pulls out, cut it off and redo it with a touch of solder on the doubled strands before crimping.</li>
-        <li>From inside the box, push the spade's tab down through the 1 mm spade slot until its barrel stops on the floor. The tab sticks out under the case beside the hood, the barrel and wire stand inside.</li>
+        <li>Cut any nylon sleeve off the barrel with flush cutters or a hobby knife, so the metal barrel is bare. A spade with a torn or squashed sleeve from a crimp attempt is fine to reuse once it's off, as long as the barrel isn't flattened shut.</li>
+        <li>Slide the heat-shrink onto the black wire now, and park it 5 cm back from the end.</li>
+        <li>Strip 6 mm from the wire's free end, twist the strands, fold them back on themselves to double them, and tin them.</li>
+        <li>Clamp the spade in the helping hands by its tab, barrel pointing up. Add flux to the barrel's mouth.</li>
+        <li>Push the tinned end into the barrel until the insulation meets the barrel's mouth.</li>
+        <li>Hold the iron against the side of the barrel, not the wire, for a few seconds, then feed solder in at the mouth until it sinks in and leaves a smooth fillet round the wire. Keep solder off the flat tab: it has to slide into the battery's minus slot.</li>
+        <li>Let it cool without moving it. Then slide the heat-shrink up over the barrel, stopping where the flat tab starts, and shrink it.</li>
+        <li>Tug test, firmly. Meter on continuity: the tab to the wire's other end (the XIAO's GND pad) beeps.</li>
+        <li>From inside the box, push the spade's tab down through the 1 mm spade slot until its barrel stops on the floor. The tab sticks out under the case beside the hood; the barrel and wire stand inside.</li>
       </ol>
-      <p class="done-when">a firm tug doesn't pull the wire out of the spade, and the spade sits firmly in its slot with the tab pointing straight down.</p>
+      <figure class="shot joint-fig" id="s52-fig" data-comment-target>
+        <svg viewBox="0 0 360 250" role="img" aria-label="The spade clamped by its tab, barrel pointing up, wire pushed into the barrel, iron against the barrel's side, solder fed at the mouth, heat-shrink parked on the wire above">
+          <line x1="180" y1="8" x2="180" y2="96" class="j-blackwire"/>
+          <rect x="173" y="22" width="14" height="24" rx="2" fill="none" stroke="#c0392b" stroke-width="2"/>
+          <line x1="190" y1="34" x2="214" y2="34" stroke="#555"/><text x="218" y="30" class="j-t">heat-shrink,</text><text x="218" y="44" class="j-t">parked 5 cm back</text>
+          <text x="250" y="58" class="j-t">solder in</text><text x="250" y="72" class="j-t">at the mouth</text><path d="M300 80 Q240 84 191 97" stroke="#9aa0a6" stroke-width="3" fill="none"/>
+          <rect x="172" y="96" width="16" height="44" rx="6" fill="#b8bec4" stroke="#7d848a"/>
+          <path d="M14 118 L170 118" stroke="#8a5a00" stroke-width="6" stroke-linecap="round"/><text x="14" y="96" class="j-t">iron on the</text><text x="14" y="110" class="j-t">barrel's side</text>
+          <line x1="190" y1="124" x2="214" y2="124" stroke="#555"/><text x="218" y="120" class="j-t">barrel,</text><text x="218" y="134" class="j-t">sleeve cut off</text>
+          <rect x="168" y="140" width="24" height="50" rx="2" fill="#c9ccd1" stroke="#7d848a"/>
+          <line x1="120" y1="160" x2="166" y2="160" stroke="#555"/><text x="14" y="156" class="j-t">flat tab:</text><text x="14" y="170" class="j-t">no solder on it</text>
+          <rect x="150" y="176" width="60" height="16" rx="2" fill="#777"/>
+          <text x="96" y="214" class="j-t">helping-hands clip on the tab</text>
+        </svg>
+        <figcaption>Side view. The solder sinks into the barrel and leaves a fillet round the wire; the heat-shrink goes over the barrel after it cools.</figcaption>
+      </figure>
+      <p class="done-when">a firm tug doesn't pull the wire out, the tab is clean and flat, the barrel is sleeved, and the spade sits firmly in its slot with the tab pointing straight down.</p>
+      <p>The bare barrel with heat-shrink is shorter than a nylon sleeve, so its top sits lower than the lid's fork expects. Measure from the box rim down to the top of the heat-shrink and send me the number; I'll send a lid with the fork at the new height.</p>
     </div></li>
     <li id="s53" data-comment-target><div class="no"><span>5.3</span><input type="checkbox" id="chk-s53" data-step="s53" aria-label="Step 5.3 done"></div><div class="body">
       <h4>Cradle in, trial seat on a pack, no power</h4>
@@ -810,7 +831,7 @@ T2 PASS</pre>
         <div class="tbl"><table>
           <thead><tr><th>You see</th><th>Cause and fix</th></tr></thead>
           <tbody>
-            <tr id="cp7-no-beep" data-comment-target><td>A "beep" pair is silent</td><td>For D1 or D2: a dry joint in the XIAO notch, or the wrong ribbon wire picked. Redo step 4.3's beep test, then reflow the joint. For the spade: redo the crimp (step 5.2).</td></tr>
+            <tr id="cp7-no-beep" data-comment-target><td>A "beep" pair is silent</td><td>For D1 or D2: a dry joint in the XIAO notch, or the wrong ribbon wire picked. Redo step 4.3's beep test, then reflow the joint. For the spade: reflow the solder in its barrel, or redo it on the spare spade (step 5.2).</td></tr>
             <tr id="cp7-neighbour" data-comment-target><td>Contact 2 beeps to 1 or 3, or 6 to 5 or 7</td><td>A spare wire is touching a soldered joint at the XIAO, or solder bridges D1 or D2 to a spare's end. Re-sleeve the spare (step 5.1) or wick the bridge.</td></tr>
             <tr id="cp7-two-contacts" data-comment-target><td>A pair beeps that shouldn't, but only sometimes</td><td>The probe is touching two contacts in the slot. Use the sewing pin from step 4.3 and centre it on one contact.</td></tr>
             <tr id="cp7-c2-c6-beep" data-comment-target><td>Contact 2 beeps to contact 6</td><td>The bridge is at the XIAO's D1 and D2 pads (steps 4.3 to 4.5). Run T2 again; it finds this too.</td></tr>
